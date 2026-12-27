@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="gate.js"></script>
+<title>安澜上海 275 户型（实景贴图版） · 渲染导览画册</title>
+<style>
+:root {
+  --bg: #f7f6f0;
+  --paper: #fdfcf8;
+  --linen: #eeeae1;
+  --mat: #e6e2d8;
+  --ink: #2c342f;
+  --muted: #5d6259;
+  --pine: #254d44;
+  --pine-deep: #324a42;
+  --bronze: #946a45;
+  --terra: #a54826;
+  --rule: #c7c6bb;
+  --rule-soft: #dedbd0;
+  --chip-hover: #e7e3d8;
+  --shadow: 0 2px 10px rgba(32, 40, 35, 0.08);
+}
+body.dark {
+  --bg: #111514;
+  --paper: #181e1c;
+  --linen: #1f2724;
+  --mat: #141917;
+  --ink: #eceae2;
+  --muted: #a1aba5;
+  --pine: #3c8675;
+  --pine-deep: #4e7c70;
+  --bronze: #c99d72;
+  --terra: #d46b45;
+  --rule: #34403b;
+  --rule-soft: #29332f;
+  --chip-hover: #26312d;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.65 "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+a { color: var(--pine); text-underline-offset: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+img { display: block; max-width: 100%; }
+
+.page {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 26px 3.2vw 64px;
+}
+
+/* MASTHEAD */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--pine-deep);
+}
+.eyebrow {
+  font: 13px/1.2 Georgia, "Times New Roman", serif;
+  letter-spacing: 3px;
+  color: var(--bronze);
+}
+.masthead h1 {
+  font: 600 clamp(24px, 2.5vw, 38px)/1.25 "SimSun", "STSong", "Noto Serif SC", Georgia, serif;
+  letter-spacing: 2px;
+  margin: 6px 0 0;
+}
+.top-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  font-size: 14px;
+}
+.top-links a {
+  text-decoration: none;
+  color: var(--ink);
+  padding: 4px 2px;
+  border-bottom: 1px solid transparent;
+}
+.top-links a:hover { border-bottom-color: var(--pine); color: var(--pine); }
+.btn-outline {
+  border: 1px solid var(--rule);
+  background: transparent;
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--pine);
+}
+.btn-outline:hover { background: var(--chip-hover); }
+.btn-outline.on {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: #fff;
+}
+
+/* STICKY ZONE NAV */
+.zone-nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule-soft);
+  margin: 0 -3.2vw;
+  padding: 9px 3.2vw;
+}
+.zone-nav {
+  max-width: 1500px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.zone-pill {
+  flex: none;
+  text-decoration: none;
+  color: var(--muted);
+  border: 1px solid var(--rule-soft);
+  background: var(--paper);
+  padding: 4px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.zone-pill .zn { font: 12px Georgia, serif; color: var(--bronze); }
+.zone-pill .zc { font-size: 11px; color: var(--muted); opacity: 0.8; }
+.zone-pill:hover { background: var(--chip-hover); color: var(--ink); }
+.zone-pill.active {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: #fff;
+}
+.zone-pill.active .zn, .zone-pill.active .zc { color: rgba(255,255,255,0.88); }
+
+/* SECTION 1: HERO PRESENTATION BOARD (A3 STYLE) */
+.board {
+  margin-top: 22px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.board-grid {
+  display: grid;
+  grid-template-columns: 1.72fr 0.88fr;
+  gap: 24px;
+  align-items: start;
+}
+.hero-bird-frame {
+  background: #b6b8ba;
+  position: relative;
+  overflow: hidden;
+  cursor: zoom-in;
+  box-shadow: var(--shadow);
+}
+.hero-bird-frame img {
+  width: 100%;
+  aspect-ratio: 2520 / 1480;
+  object-fit: cover;
+}
+.hero-cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.fig-idx {
+  font: 15px Georgia, serif;
+  color: var(--bronze);
+  margin-right: 8px;
+  letter-spacing: 0.5px;
+}
+.bird-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.bird-chips button {
+  border: 1px solid var(--rule);
+  background: transparent;
+  padding: 2px 7px;
+  font-size: 11px;
+  color: var(--pine);
+}
+.bird-chips button:hover { background: var(--chip-hover); }
+.bird-chips button.on { background: var(--pine); border-color: var(--pine); color: #fff; }
+
+.board-side { display: flex; flex-direction: column; gap: 16px; }
+.side-top-title {
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 1px;
+  margin: 0 0 8px;
+}
+.side-top-img {
+  background: #b6b8ba;
+  display: block;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.side-top-img img { width: 100%; aspect-ratio: 2400 / 1520; object-fit: cover; }
+.spec-block {
+  border-top: 1px solid var(--rule-soft);
+  padding-top: 11px;
+}
+.spec-block h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.spec-block p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.hero-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 22px;
+}
+.hero-mini {
+  cursor: pointer;
+}
+.hero-mini .img-wrap {
+  overflow: hidden;
+  background: var(--mat);
+  box-shadow: var(--shadow);
+}
+.hero-mini img {
+  width: 100%;
+  aspect-ratio: 1800 / 1120;
+  object-fit: cover;
+  transition: transform .25s ease;
+}
+.hero-mini:hover img { transform: scale(1.025); }
+.hero-mini figcaption {
+  margin-top: 7px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* SECTION 2: FLOORPLAN LOCATOR (校核与导览.html STYLE) */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 34px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.section-head h2 {
+  margin: 0;
+  font: 600 22px/1.3 "SimSun", "STSong", Georgia, serif;
+  letter-spacing: 1px;
+}
+.section-head small {
+  font: 12px Georgia, serif;
+  letter-spacing: 2px;
+  color: var(--bronze);
+  margin-left: 8px;
+}
+
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.duo > div {
+  min-width: 0;
+}
+.loc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.loc-bar h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.seg { display: inline-flex; gap: 5px; }
+.map-stage {
+  position: relative;
+  background: #b6b8ba;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.map-stage img { width: 100%; display: block; }
+.map-svg, .map-dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.map-svg { pointer-events: none; }
+.pin-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--pine);
+  color: #fff;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  width: clamp(22px, 2.1vw, 30px);
+  height: clamp(22px, 2.1vw, 30px);
+  padding: 0;
+  font: 13px Georgia, serif;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+  transition: transform .12s, background .12s;
+}
+.pin-btn:hover { transform: translate(-50%, -50%) scale(1.12); }
+.pin-btn.on {
+  background: var(--terra);
+  outline: 2px solid #fff;
+  transform: translate(-50%, -50%) scale(1.16);
+  z-index: 4;
+}
+.cam-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  background: var(--pine);
+  padding: 0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.cam-dot.vert { background: #6b4c9a; }
+.cam-dot.on { background: var(--terra); transform: translate(-50%, -50%) scale(1.35); z-index: 5; }
+.loc-hint { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+
+.loc-preview-box {
+  background: var(--mat);
+  aspect-ratio: 1800 / 1120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: zoom-in;
+  box-shadow: var(--shadow);
+}
+.loc-preview-box img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.loc-preview-box img.land { width: 100%; height: 100%; object-fit: cover; }
+.loc-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.filmstrip {
+  display: flex;
+  gap: 7px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 8px 0 4px;
+  scrollbar-width: thin;
+}
+.film-thumb {
+  flex: none;
+  width: 92px;
+  padding: 0;
+  border: 2px solid transparent;
+  background: var(--mat);
+  overflow: hidden;
+  position: relative;
+}
+.film-thumb img { width: 100%; height: 58px; object-fit: cover; }
+.film-thumb.vert img { object-fit: contain; }
+.film-thumb.on { border-color: var(--terra); }
+.film-thumb span {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(20,26,23,0.72);
+  color: #fff;
+  font-size: 10px;
+  padding: 1px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.room-choices button {
+  border: 1px solid var(--rule);
+  background: transparent;
+  padding: 4px 9px;
+  font-size: 12px;
+  color: var(--pine);
+}
+.room-choices button:hover { background: var(--chip-hover); }
+.room-choices button.on { background: var(--pine); border-color: var(--pine); color: #fff; }
+
+/* SECTION 3: MULTI-IMAGE ZONE CHAPTERS */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 18px;
+  padding: 10px 14px;
+  background: var(--linen);
+  border: 1px solid var(--rule-soft);
+}
+.filter-bar input[type=search] {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 5px 10px;
+  font-size: 13px;
+  min-width: 200px;
+}
+.spacer { flex: 1; }
+
+.zone-section {
+  scroll-margin-top: 58px;
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.zone-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.zone-header-left {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.zone-num {
+  font: 600 28px/1 Georgia, serif;
+  color: var(--bronze);
+}
+.zone-title {
+  margin: 0;
+  font: 600 22px/1.3 "SimSun", "STSong", Georgia, serif;
+  letter-spacing: 1px;
+}
+.zone-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.zone-count {
+  font: 12px Georgia, serif;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.zone-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.shot-card {
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+.shot-card.lead {
+  grid-column: span 2;
+}
+.shot-img-wrap {
+  position: relative;
+  overflow: hidden;
+  background: var(--mat);
+  box-shadow: var(--shadow);
+  aspect-ratio: 1800 / 1120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shot-card.lead .shot-img-wrap {
+  aspect-ratio: 1800 / 1060;
+}
+.shot-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .25s ease;
+}
+.shot-img-wrap.portrait {
+  background: var(--linen);
+}
+.shot-img-wrap.portrait img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+.shot-card:hover .shot-img-wrap img { transform: scale(1.022); }
+.shot-badges {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+}
+.s-badge {
+  padding: 2px 7px;
+  font-size: 11px;
+  background: rgba(31, 45, 40, 0.84);
+  color: #fff;
+  letter-spacing: 0.4px;
+}
+.s-badge.vert { background: rgba(114, 70, 56, 0.9); }
+.shot-cap {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.shot-cap-title {
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shot-cap-meta {
+  flex: none;
+  font: 12px Georgia, serif;
+  color: var(--muted);
+}
+
+/* FOOTER */
+.editorial-footer {
+  margin-top: 44px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.editorial-footer .mark {
+  font: 12px Georgia, serif;
+  letter-spacing: 2.5px;
+  color: var(--bronze);
+}
+
+/* LIGHTBOX */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 20, 18, 0.95);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 20px;
+  color: #f3f1ea;
+}
+.lightbox[hidden] { display: none; }
+.lb-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.lb-top h2 { margin: 0; font: 600 17px "SimSun", Georgia, serif; letter-spacing: 1px; }
+.lb-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.lb-frame {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 90vw;
+  max-height: 76vh;
+}
+.lb-frame img { max-width: 88vw; max-height: 76vh; object-fit: contain; }
+.lb-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 42px; height: 64px; border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(20, 26, 23, 0.72); color: #fff; font-size: 26px;
+}
+.lb-nav.prev { left: 8px; }
+.lb-nav.next { right: 8px; }
+.lb-btn {
+  border: 1px solid rgba(255,255,255,0.3);
+  background: transparent;
+  color: #f3f1ea;
+  padding: 5px 12px;
+  font-size: 13px;
+  text-decoration: none;
+}
+.lb-btn.primary { background: var(--pine); border-color: var(--pine); color: #fff; }
+.lb-meta {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: #c7cdc8;
+}
+
+@media (max-width: 980px) {
+  .board-grid, .duo { grid-template-columns: 1fr; }
+  .zone-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shot-card.lead { grid-column: span 2; }
+}
+@media (max-width: 640px) {
+  .page { padding: 16px 14px 48px; }
+  .zone-nav-wrap { margin: 0 -14px; padding: 8px 14px; }
+  .hero-strip, .zone-grid { grid-template-columns: 1fr; }
+  .shot-card.lead { grid-column: span 1; }
+}
+@media print {
+  .zone-nav-wrap, .filter-bar, .top-links button, .bird-chips { display: none !important; }
+  body { background: #fff; }
+  .zone-section { break-inside: avoid-page; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <div>
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="pageTitle"></h1>
+    </div>
+    <nav class="top-links">
+      <a href="decision.html" target="_top" class="btn-outline ext-nav">📐 位置与布局决策系统</a>
+      <a href="#board">总览画板</a>
+      <a href="#locator">平面定位</a>
+      <a href="#zones">分区画册</a>
+      <button class="btn-outline" onclick="window.print()">打印 / PDF</button>
+      <button class="btn-outline" id="btnTheme">深色模式</button>
+    </nav>
+  </header>
+
+  <div class="zone-nav-wrap">
+    <nav class="zone-nav" id="zoneNav"></nav>
+  </div>
+
+  <!-- 1. HERO PRESENTATION BOARD (A3 STYLE) -->
+  <section id="board" class="board">
+    <div class="board-grid">
+      <div>
+        <div class="hero-bird-frame" id="heroBirdWrap">
+          <img id="heroBirdImg" alt="整屋鸟瞰">
+        </div>
+        <div class="hero-cap">
+          <div><span class="fig-idx">01</span><span id="heroBirdCaption">整屋鸟瞰</span></div>
+          <div class="bird-chips" id="birdChips"></div>
+        </div>
+      </div>
+      <aside class="board-side">
+        <div>
+          <div class="side-top-title">正交俯视　与 DWG 同向</div>
+          <a href="#locator" class="side-top-img" title="跳转到交互式平面定位">
+            <img id="heroTopImg" alt="正交俯视">
+          </a>
+        </div>
+        <div class="spec-block">
+          <h3>平面控制尺度</h3>
+          <p id="specScale"></p>
+        </div>
+        <div class="spec-block">
+          <h3>多角度渲染矩阵</h3>
+          <p id="specShots"></p>
+        </div>
+        <div class="spec-block">
+          <h3>摄影与光影规范</h3>
+          <p id="specTech"></p>
+        </div>
+      </aside>
+    </div>
+    <div class="hero-strip" id="heroStrip"></div>
+  </section>
+
+  <!-- 2. INTERACTIVE FLOORPLAN LOCATOR (校核与导览.html STYLE) -->
+  <section id="locator">
+    <div class="section-head">
+      <h2>平面定位与多图速览<small>FLOORPLAN NAVIGATOR</small></h2>
+      <span id="locSummary" style="font-size:13px;color:var(--muted)"></span>
+    </div>
+    <div class="duo">
+      <div>
+        <div class="loc-bar">
+          <h3>正交俯视定位</h3>
+          <div class="seg" id="mapModes">
+            <button class="btn-outline on" data-mode="rooms">分区点位</button>
+            <button class="btn-outline" data-mode="cams">全部机位</button>
+            <button class="btn-outline" data-mode="clean">俯视原图</button>
+          </div>
+        </div>
+        <div class="map-stage" id="mapStage">
+          <img id="mapBase" alt="正交俯视平面">
+          <svg class="map-svg" id="mapSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+          <div class="map-dots" id="mapDots"></div>
+        </div>
+        <p class="loc-hint" id="mapHint">点选平面编号或下方空间按钮，浏览该房间全部视角。图上方为北。</p>
+      </div>
+
+      <div>
+        <div class="loc-bar">
+          <h3 id="locRoomTitle">客厅</h3>
+          <div class="seg">
+            <a id="locJumpZone" class="btn-outline" style="text-decoration:none" href="#zones">跳至本区多图 ↓</a>
+            <button class="btn-outline" id="locOpenLb">查看大图 ↗</button>
+          </div>
+        </div>
+        <div class="loc-preview-box" id="locPreviewBox">
+          <img id="locPreviewImg" alt="">
+        </div>
+        <div class="loc-caption">
+          <span id="locShotLabel"></span>
+          <span id="locShotMeta" style="font-family:Georgia,serif"></span>
+        </div>
+        <div class="filmstrip" id="locFilmstrip"></div>
+        <div class="room-choices" id="roomChoices"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. MULTI-IMAGE ARCHITECTURAL ZONES -->
+  <section id="zones">
+    <div class="section-head">
+      <h2>分区多图画册<small>ROOM GALLERIES</small></h2>
+      <span id="totalVisibleText" style="font-size:13px;color:var(--muted)"></span>
+    </div>
+    <div class="filter-bar">
+      <button class="btn-outline on" data-f="all">全部镜头</button>
+      <button class="btn-outline" data-f="hero">主视角 / 轴线 / 立面</button>
+      <button class="btn-outline" data-f="vert">9:16 竖屏</button>
+      <button class="btn-outline" data-f="mood">灯光氛围</button>
+      <button class="btn-outline" data-f="detail">局部特写</button>
+      <div class="spacer"></div>
+      <input type="search" id="searchBox" placeholder="搜索空间、机位名或材质…">
+    </div>
+    <div id="zonesContainer"></div>
+  </section>
+
+  <footer class="editorial-footer">
+    <div id="footerLeft">依据原始工程图纸构建，Blender Cycles OptiX 高清渲染，仅供方案展示与空间浏览。</div>
+    <div class="mark">CAMERA STUDIO  /  SKETCHUP  /  CYCLES</div>
+  </footer>
+</div>
+
+<!-- FULLSCREEN LIGHTBOX -->
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lb-top">
+    <h2 id="lbTitle"></h2>
+    <span id="lbSub" style="color:#c1c7c2;font-size:12px"></span>
+    <div class="spacer"></div>
+    <a class="lb-btn primary" id="btnDownload" download>下载原图</a>
+    <button class="lb-btn" id="btnCloseLb">关闭 (Esc)</button>
+  </div>
+  <div class="lb-stage">
+    <button class="lb-nav prev" id="btnPrev">‹</button>
+    <div class="lb-frame" id="lbFrame">
+      <img id="lbImg" alt="">
+    </div>
+    <button class="lb-nav next" id="btnNext">›</button>
+  </div>
+  <div class="lb-meta" id="lbMeta"></div>
+</div>
+
+<script>
+const DATA = {"title": "安澜上海 275 户型（实景贴图版） · 渲染导览画册", "eyebrow": "ANLAN / SHANGHAI · 275 · CYCLES HD", "project_id": "anlan_275", "generated_at": "2026-12-25 22:54", "stats": {"total": 63, "hd_count": 63, "vert_count": 7, "land_count": 56, "room_count": 16, "zone_count": 9, "ref_count": 0, "span_w_mm": 22800, "span_d_mm": 13400}, "top_map": {"id": "scene_top", "image": "images/scene_top.jpg", "target": [9980.0, 6500.0], "ortho_width": 24011.799999999996, "width": 2400, "height": 1520, "span_x": 24011.799999999996, "span_y": 15207.47333333333}, "floorplan": {"bounds": [-1400.0, -200.0, 21360.0, 13200.0], "rects": [{"kind": "wall", "x0": 2900, "y0": 8800, "x1": 3100, "y1": 12350}, {"kind": "wall", "x0": 650, "y0": 8800, "x1": 850, "y1": 9000}, {"kind": "wall", "x0": 1700, "y0": 8800, "x1": 2900, "y1": 9000}, {"kind": "wall", "x0": 3100, "y0": 8800, "x1": 6000, "y1": 8900}, {"kind": "wall", "x0": 6000, "y0": 10000, "x1": 6100, "y1": 13000}, {"kind": "wall", "x0": 6000, "y0": 8150, "x1": 6100, "y1": 9050}, {"kind": "wall", "x0": 6100, "y0": 10100, "x1": 6220, "y1": 10200}, {"kind": "wall", "x0": 7070, "y0": 10100, "x1": 7900, "y1": 10200}, {"kind": "wall", "x0": 7700, "y0": 12600, "x1": 7900, "y1": 13000}, {"kind": "wall", "x0": 7900, "y0": 10300, "x1": 8100, "y1": 11350}, {"kind": "wall", "x0": 7900, "y0": 10100, "x1": 8870, "y1": 10300}, {"kind": "wall", "x0": 10570, "y0": 10100, "x1": 12370, "y1": 10300}, {"kind": "wall", "x0": 11400, "y0": 10300, "x1": 11600, "y1": 13000}, {"kind": "wall", "x0": 14070, "y0": 10100, "x1": 14800, "y1": 10300}, {"kind": "wall", "x0": 2200, "y0": 8200, "x1": 2300, "y1": 8800}, {"kind": "wall", "x0": 2200, "y0": 5150, "x1": 2300, "y1": 6950}, {"kind": "wall", "x0": 2300, "y0": 6850, "x1": 3000, "y1": 6950}, {"kind": "wall", "x0": 5350, "y0": 6850, "x1": 6000, "y1": 6950}, {"kind": "wall", "x0": 6000, "y0": 5250, "x1": 6100, "y1": 7050}, {"kind": "wall", "x0": 2300, "y0": 5150, "x1": 6100, "y1": 5250}, {"kind": "wall", "x0": 6100, "y0": 5150, "x1": 7520, "y1": 5300}, {"kind": "wall", "x0": 4400, "y0": 600, "x1": 4600, "y1": 5150}, {"kind": "wall", "x0": 15200, "y0": 6700, "x1": 15535, "y1": 7100}, {"kind": "wall", "x0": 17280, "y0": 6700, "x1": 20860, "y1": 7100}, {"kind": "wall", "x0": 15200, "y0": 4850, "x1": 17800, "y1": 4950}, {"kind": "wall", "x0": 17700, "y0": 4950, "x1": 17800, "y1": 5350}, {"kind": "wall", "x0": 17800, "y0": 5250, "x1": 17900, "y1": 5350}, {"kind": "wall", "x0": 18850, "y0": 5250, "x1": 18900, "y1": 5350}, {"kind": "wall", "x0": 18900, "y0": 6430, "x1": 19000, "y1": 6550}, {"kind": "wall", "x0": 18900, "y0": 4200, "x1": 19000, "y1": 5630}, {"kind": "wall", "x0": 18900, "y0": 0, "x1": 19000, "y1": 3300}, {"kind": "wall", "x0": 19000, "y0": 4800, "x1": 20660, "y1": 4900}, {"kind": "wall", "x0": 19000, "y0": 3200, "x1": 19100, "y1": 3300}, {"kind": "wall", "x0": 19950, "y0": 3200, "x1": 20660, "y1": 3300}, {"kind": "wall", "x0": 400, "y0": 8700, "x1": 600, "y1": 8800}, {"kind": "wall", "x0": 400, "y0": 5800, "x1": 600, "y1": 5900}, {"kind": "wall", "x0": 2050, "y0": 13000, "x1": 3215, "y1": 13200}, {"kind": "wall", "x0": 10965, "y0": 13000, "x1": 12220, "y1": 13200}, {"kind": "wall", "x0": 14200, "y0": 13000, "x1": 14800, "y1": 13200}, {"kind": "wall", "x0": 14800, "y0": 6700, "x1": 15200, "y1": 13200}, {"kind": "wall", "x0": -200, "y0": 9450, "x1": 0, "y1": 9900}, {"kind": "wall", "x0": -200, "y0": 4730, "x1": 0, "y1": 5100}, {"kind": "wall", "x0": 7150, "y0": 400, "x1": 7900, "y1": 600}, {"kind": "wall", "x0": 7300, "y0": 600, "x1": 8100, "y1": 950}, {"kind": "wall", "x0": 7900, "y0": 400, "x1": 8100, "y1": 600}, {"kind": "wall", "x0": 7900, "y0": -200, "x1": 8100, "y1": 400}, {"kind": "wall", "x0": 8100, "y0": -200, "x1": 8600, "y1": 0}, {"kind": "wall", "x0": 14350, "y0": -200, "x1": 14670, "y1": 0}, {"kind": "wall", "x0": 14670, "y0": -200, "x1": 15200, "y1": 1550}, {"kind": "wall", "x0": 14800, "y0": 1550, "x1": 15200, "y1": 5350}, {"kind": "wall", "x0": 15200, "y0": -200, "x1": 15520, "y1": 0}, {"kind": "wall", "x0": 20260, "y0": -200, "x1": 21030, "y1": 0}, {"kind": "wall", "x0": 20310, "y0": 0, "x1": 21030, "y1": 600}, {"kind": "wall", "x0": 20660, "y0": 600, "x1": 21360, "y1": 1600}, {"kind": "wall", "x0": 21030, "y0": 400, "x1": 21360, "y1": 600}, {"kind": "wall", "x0": 20660, "y0": 1600, "x1": 20860, "y1": 6700}, {"kind": "wall", "x0": 18900, "y0": 6550, "x1": 20660, "y1": 6700}, {"kind": "wall", "x0": 2300, "y0": 12350, "x1": 3100, "y1": 13000}, {"kind": "wall", "x0": -200, "y0": 8800, "x1": 650, "y1": 9450}, {"kind": "wall", "x0": -200, "y0": 5100, "x1": 650, "y1": 5800}, {"kind": "wall", "x0": 7300, "y0": 950, "x1": 8100, "y1": 1600}, {"kind": "wall", "x0": 7520, "y0": 4700, "x1": 8100, "y1": 5300}, {"kind": "wall", "x0": 7700, "y0": 11350, "x1": 8400, "y1": 12600}, {"kind": "wall", "x0": 3600, "y0": 600, "x1": 4400, "y1": 1250}, {"kind": "wall", "x0": 7350, "y0": 11800, "x1": 7700, "y1": 13000}, {"kind": "wall", "x0": 20310, "y0": 600, "x1": 20660, "y1": 1400}, {"kind": "wall", "x0": 15200, "y0": 9955, "x1": 16257, "y1": 10195}, {"kind": "wall", "x0": 17197, "y0": 9955, "x1": 17927, "y1": 10195}, {"kind": "wall", "x0": 17687, "y0": 8610, "x1": 17927, "y1": 9955}, {"kind": "wall", "x0": 17687, "y0": 7100, "x1": 17927, "y1": 7610}, {"kind": "wall", "x0": 17927, "y0": 9120, "x1": 20082, "y1": 9360}, {"kind": "wall", "x0": 19842, "y0": 7100, "x1": 20082, "y1": 9120}, {"kind": "wall", "x0": 16257, "y0": 10070, "x1": 17197, "y1": 10120}, {"kind": "wall", "x0": 17927, "y0": 7610, "x1": 17965, "y1": 8610}, {"kind": "wall", "x0": 18127, "y0": 8880, "x1": 19498, "y1": 8920}, {"kind": "wall", "x0": 18127, "y0": 7300, "x1": 19498, "y1": 7340}, {"kind": "wall", "x0": 19458, "y0": 7340, "x1": 19498, "y1": 8880}, {"kind": "window", "x0": 1000, "y0": 13090, "x1": 2050, "y1": 13105}, {"kind": "window", "x0": -105, "y0": 9900, "x1": -90, "y1": 12000}, {"kind": "window", "x0": 3215, "y0": 13090, "x1": 6000, "y1": 13105}, {"kind": "window", "x0": 6000, "y0": 13090, "x1": 7900, "y1": 13105}, {"kind": "window", "x0": 7900, "y0": 13090, "x1": 10965, "y1": 13105}, {"kind": "window", "x0": 12220, "y0": 13090, "x1": 14200, "y1": 13105}, {"kind": "window", "x0": -105, "y0": 1600, "x1": -90, "y1": 4730}, {"kind": "window", "x0": 1000, "y0": 495, "x1": 3600, "y1": 510}, {"kind": "window", "x0": 3600, "y0": 495, "x1": 4600, "y1": 510}, {"kind": "window", "x0": 4600, "y0": 495, "x1": 7150, "y1": 510}, {"kind": "window", "x0": 8600, "y0": -105, "x1": 14350, "y1": -90}, {"kind": "window", "x0": 15520, "y0": -105, "x1": 19000, "y1": -90}, {"kind": "window", "x0": 19000, "y0": -105, "x1": 20260, "y1": -90}, {"kind": "window", "x0": -900, "y0": 8890, "x1": -200, "y1": 8905}, {"kind": "window", "x0": -1305, "y0": 6100, "x1": -1290, "y1": 8500}, {"kind": "window", "x0": -900, "y0": 5695, "x1": -200, "y1": 5710}, {"kind": "window", "x0": -105, "y0": 12000, "x1": 1000, "y1": 13105}, {"kind": "window", "x0": -105, "y0": 495, "x1": 1000, "y1": 1600}, {"kind": "window", "x0": -1305, "y0": 8500, "x1": -900, "y1": 8905}, {"kind": "window", "x0": -1305, "y0": 5695, "x1": -900, "y1": 6100}], "rooms": [{"id": "foyer", "name": "门厅", "bbox": [15200.0, 4950.0, 18900.0, 9955.0, 0.0, 3300.0]}, {"id": "elevator", "name": "电梯厅", "bbox": [15200.0, 7100.0, 17927.0, 9955.0, 0.0, 3300.0]}, {"id": "living", "name": "客厅", "bbox": [8100.0, 0.0, 14800.0, 5890.0, 0.0, 3300.0]}, {"id": "dining", "name": "餐厅与西厨", "bbox": [7070.0, 5890.0, 14800.0, 10100.0, 0.0, 3300.0]}, {"id": "study", "name": "书房", "bbox": [4600.0, 600.0, 8100.0, 5150.0, 0.0, 3300.0]}, {"id": "kitchen", "name": "中厨", "bbox": [11600.0, 10300.0, 14800.0, 13000.0, 0.0, 3300.0]}, {"id": "lounge", "name": "窗边休闲室", "bbox": [8100.0, 10300.0, 11400.0, 13000.0, 0.0, 3300.0]}, {"id": "master_bed", "name": "主卧", "bbox": [0.0, 600.0, 4400.0, 5150.0, 0.0, 3300.0]}, {"id": "wardrobe", "name": "主衣帽间", "bbox": [2300.0, 5250.0, 6000.0, 8800.0, 0.0, 3300.0]}, {"id": "master_bath", "name": "主卫", "bbox": [0.0, 9000.0, 2900.0, 13000.0, 0.0, 3300.0]}, {"id": "north_bed", "name": "北侧卧室", "bbox": [3100.0, 8900.0, 6000.0, 13000.0, 0.0, 3300.0]}, {"id": "east_bed", "name": "玄关侧卧室", "bbox": [15200.0, 0.0, 18900.0, 4850.0, 0.0, 3300.0]}, {"id": "east_suite", "name": "套内衣帽间与卫浴", "bbox": [19000.0, 400.0, 20660.0, 4800.0, 0.0, 3300.0]}, {"id": "laundry", "name": "洗衣房", "bbox": [19000.0, 4900.0, 20660.0, 6550.0, 0.0, 3300.0]}, {"id": "guest_bath", "name": "客卫", "bbox": [6100.0, 10200.0, 7900.0, 13000.0, 0.0, 3300.0]}, {"id": "west_balcony", "name": "西阳台", "bbox": [-1200.0, 6100.0, 400.0, 8500.0, 0.0, 3300.0]}]}, "hero": {"bird_id": "scene_bird", "bird_choices": ["scene_bird", "scene_reverse", "scene_public", "bird_sw", "bird_se", "bird_nw", "bird_ne"], "highlight_ids": ["scene_room02", "scene_room03", "scene_room07"]}, "room_pins": [{"num": 1, "room": "foyer", "name": "门厅", "zone_id": "foyer", "x": 17050.0, "y": 7452.5, "item_ids": ["scene_room01", "diag_foyer_rev", "axis_foyer_entry", "detail_foyer_console", "vert_foyer"], "cover_id": "scene_room01"}, {"num": 2, "room": "elevator", "name": "电梯厅", "zone_id": "foyer", "x": 16563.5, "y": 8527.5, "item_ids": ["scene_room18"], "cover_id": "scene_room18"}, {"num": 3, "room": "living", "name": "客厅", "zone_id": "living", "x": 11450.0, "y": 2945.0, "item_ids": ["scene_room02", "diag_living_rev", "axis_living_dining", "elev_living_wall", "low_living_sofa", "detail_living_stone", "mood_living_dusk", "mood_living_night", "vert_living"], "cover_id": "scene_room02"}, {"num": 4, "room": "dining", "name": "餐厅与西厨", "zone_id": "dining", "x": 10935.0, "y": 7995.0, "item_ids": ["scene_room03", "scene_room16", "axis_dining_living", "axis_public_east", "elev_dining_island", "elev_dining_mural", "low_dining_table", "detail_dining_art", "detail_island_top", "mood_dining_dusk", "mood_dining_night", "vert_dining_island", "vert_dining_mural"], "cover_id": "scene_room03"}, {"num": 5, "room": "study", "name": "书房", "zone_id": "study", "x": 6350.0, "y": 2875.0, "item_ids": ["scene_room04", "diag_study_rev", "elev_study_desk", "low_study_chair", "vert_study"], "cover_id": "scene_room04"}, {"num": 6, "room": "kitchen", "name": "中厨", "zone_id": "kitchen", "x": 13200.0, "y": 11650.0, "item_ids": ["scene_room05"], "cover_id": "scene_room05"}, {"num": 7, "room": "lounge", "name": "窗边休闲室", "zone_id": "kitchen", "x": 9750.0, "y": 11650.0, "item_ids": ["scene_room06"], "cover_id": "scene_room06"}, {"num": 8, "room": "master_bed", "name": "主卧", "zone_id": "master", "x": 2200.0, "y": 2875.0, "item_ids": ["scene_room07", "diag_master_bed_rev", "elev_master_bed", "low_master_bed", "mood_master_night", "vert_master_bed"], "cover_id": "scene_room07"}, {"num": 9, "room": "wardrobe", "name": "主衣帽间", "zone_id": "master", "x": 4150.0, "y": 7025.0, "item_ids": ["scene_room08", "axis_master_suite"], "cover_id": "scene_room08"}, {"num": 10, "room": "master_bath", "name": "主卫", "zone_id": "master", "x": 1450.0, "y": 11000.0, "item_ids": ["scene_room09", "elev_master_bath", "vert_master_bath"], "cover_id": "scene_room09"}, {"num": 11, "room": "north_bed", "name": "北侧卧室", "zone_id": "secondary", "x": 4550.0, "y": 10950.0, "item_ids": ["scene_room10"], "cover_id": "scene_room10"}, {"num": 12, "room": "east_bed", "name": "玄关侧卧室", "zone_id": "secondary", "x": 17050.0, "y": 2425.0, "item_ids": ["scene_room11"], "cover_id": "scene_room11"}, {"num": 13, "room": "east_suite", "name": "套内衣帽间与卫浴", "zone_id": "secondary", "x": 19830.0, "y": 2600.0, "item_ids": ["scene_room12", "scene_room17"], "cover_id": "scene_room12"}, {"num": 14, "room": "laundry", "name": "洗衣房", "zone_id": "service", "x": 19830.0, "y": 5725.0, "item_ids": ["scene_room13", "diag_laundry_rev"], "cover_id": "scene_room13"}, {"num": 15, "room": "guest_bath", "name": "客卫", "zone_id": "service", "x": 7000.0, "y": 11600.0, "item_ids": ["scene_room14", "elev_guest_bath"], "cover_id": "scene_room14"}, {"num": 16, "room": "west_balcony", "name": "西阳台", "zone_id": "service", "x": -400.0, "y": 7300.0, "item_ids": ["scene_room15"], "cover_id": "scene_room15"}], "zones": [{"id": "whole", "num": "00", "title": "整屋鸟瞰与空间总览", "desc": "正交俯视、四向 45° 轴测与北侧回望，交代全屋流线、开间比例与分区关系。", "rooms": ["whole"], "item_ids": ["scene_bird", "bird_ne", "bird_nw", "bird_se", "bird_sw", "scene_reverse", "scene_top"]}, {"id": "living", "num": "01", "title": "客厅公区", "desc": "南向落地窗、波纹石材背景墙、弧形沙发与多时段灯光氛围。", "rooms": ["living"], "item_ids": ["scene_room02", "scene_public", "diag_living_rev", "axis_living_dining", "elev_living_wall", "low_living_sofa", "detail_living_stone", "mood_living_dusk", "mood_living_night", "vert_living"]}, {"id": "dining", "num": "02", "title": "餐厅与西厨", "desc": "水墨壁画端景墙、圆桌吊灯、弧形中岛台与跨空间轴线对景。", "rooms": ["dining"], "item_ids": ["scene_room03", "scene_room16", "axis_dining_living", "axis_public_east", "elev_dining_island", "elev_dining_mural", "low_dining_table", "detail_dining_art", "detail_island_top", "mood_dining_dusk", "mood_dining_night", "vert_dining_island", "vert_dining_mural"]}, {"id": "foyer", "num": "03", "title": "门厅与电梯厅", "desc": "入户端景台、悬挂画作、双开木门及电梯等候区序列。", "rooms": ["foyer", "elevator"], "item_ids": ["scene_room01", "diag_foyer_rev", "scene_room18", "axis_foyer_entry", "detail_foyer_console", "vert_foyer"]}, {"id": "study", "num": "04", "title": "开放式书房", "desc": "南向飘窗、护墙板展示格、椭圆形书桌及回望客厅视野。", "rooms": ["study"], "item_ids": ["scene_room04", "diag_study_rev", "elev_study_desk", "low_study_chair", "vert_study"]}, {"id": "master", "num": "05", "title": "主卧套间", "desc": "转角弧窗主卧、奢石梳妆主衣帽间及窗边独立浴缸主卫。", "rooms": ["master_bed", "wardrobe", "master_bath"], "item_ids": ["scene_room07", "diag_master_bed_rev", "scene_room08", "scene_room09", "axis_master_suite", "elev_master_bath", "elev_master_bed", "low_master_bed", "mood_master_night", "vert_master_bath", "vert_master_bed"]}, {"id": "kitchen", "num": "06", "title": "中厨与窗边休闲室", "desc": "U 型橱柜与蒸烤高柜中厨、北侧拐角窗茶桌休闲角。", "rooms": ["kitchen", "lounge"], "item_ids": ["scene_room05", "scene_room06"]}, {"id": "secondary", "num": "07", "title": "北侧卧室与东侧套房", "desc": "北向客房、玄关侧南窗卧室及套内衣帽间与卫浴。", "rooms": ["north_bed", "east_bed", "east_suite"], "item_ids": ["scene_room10", "scene_room11", "scene_room12", "scene_room17"]}, {"id": "service", "num": "08", "title": "客卫、洗衣房与西阳台", "desc": "实景贴图客卫台盆、叠放洗烘家政间及双弧窗西侧阳台。", "rooms": ["guest_bath", "laundry", "west_balcony"], "item_ids": ["scene_room14", "diag_laundry_rev", "scene_room13", "scene_room15", "elev_guest_bath"]}], "compare_ids": [], "items": [{"id": "scene_bird", "label": "整屋鸟瞰", "short_label": "整屋鸟瞰", "room": "whole", "room_name": "整屋总览", "preset_type": "bird", "preset_name": "鸟瞰与结构总览", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": true, "lens": -18.0, "shift_y": 0.0, "eye": [-173.8, -17826.4, 38429.3], "target": [10324.5, 5753.1, 1567.5], "width": 2520, "height": 1480, "samples": 96, "elapsed_s": 15.315, "rating": 0, "notes": "导入自 scene.json 原始机位 bird", "image": "images/scene_bird.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_top", "label": "正交俯视", "short_label": "正交俯视", "room": "whole", "room_name": "整屋总览", "preset_type": "bird", "preset_name": "鸟瞰与结构总览", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": true, "lens": -18.0, "shift_y": 0.0, "eye": [9980.0, 6500.0, 46567.5], "target": [9980.0, 6500.0, 1567.5], "width": 2400, "height": 1520, "samples": 96, "elapsed_s": 15.951, "rating": 0, "notes": "导入自 scene.json 原始机位 top", "image": "images/scene_top.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_reverse", "label": "北侧回望", "short_label": "北侧回望", "room": "whole", "room_name": "整屋总览", "preset_type": "bird", "preset_name": "鸟瞰与结构总览", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": true, "lens": -18.0, "shift_y": 0.0, "eye": [22938.8, 31677.7, 36039.5], "target": [10258.7, 5679.6, 1567.5], "width": 2200, "height": 1400, "samples": 96, "elapsed_s": 12.93, "rating": 0, "notes": "导入自 scene.json 原始机位 reverse", "image": "images/scene_reverse.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_public", "label": "客餐厅与书房", "short_label": "客餐厅与书房", "room": "living", "room_name": "客厅", "preset_type": "bird", "preset_name": "鸟瞰与结构总览", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": true, "lens": -18.0, "shift_y": 0.0, "eye": [16500.0, -5700.0, 14100.0], "target": [10500.0, 5500.0, 930.0], "width": 2000, "height": 1280, "samples": 96, "elapsed_s": 12.621, "rating": 0, "notes": "导入自 scene.json 原始机位 public", "image": "images/scene_public.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room01", "label": "01 门厅", "short_label": "门厅", "room": "foyer", "room_name": "门厅", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 25.0, "shift_y": 0.0, "eye": [16407.5, 9410.0, 1370.0], "target": [16407.5, 5200.0, 1370.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 11.88, "rating": 0, "notes": "导入自 scene.json 原始机位 room01", "image": "images/scene_room01.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room02", "label": "02 客厅", "short_label": "客厅", "room": "living", "room_name": "客厅", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 19.0, "shift_y": 0.0, "eye": [8810.0, 6120.0, 1530.0], "target": [11850.0, 2370.0, 1530.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 13.32, "rating": 0, "notes": "导入自 scene.json 原始机位 room02", "image": "images/scene_room02.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room03", "label": "03 餐厅与西厨", "short_label": "餐厅与西厨", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 19.0, "shift_y": 0.0, "eye": [11820.0, 3940.0, 1510.0], "target": [10610.0, 7970.0, 1510.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.792, "rating": 0, "notes": "导入自 scene.json 原始机位 room03", "image": "images/scene_room03.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room04", "label": "04 书房", "short_label": "书房", "room": "study", "room_name": "书房", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 20.0, "shift_y": 0.0, "eye": [8660.0, 3250.0, 1510.0], "target": [5580.0, 2550.0, 1510.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 13.357, "rating": 0, "notes": "导入自 scene.json 原始机位 room04", "image": "images/scene_room04.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room05", "label": "05 中厨", "short_label": "中厨", "room": "kitchen", "room_name": "中厨", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 19.0, "shift_y": 0.0, "eye": [13260.0, 9480.0, 1540.0], "target": [13140.0, 12380.0, 1540.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 10.734, "rating": 0, "notes": "导入自 scene.json 原始机位 room05", "image": "images/scene_room05.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room06", "label": "06 窗边休闲室", "short_label": "窗边休闲室", "room": "lounge", "room_name": "窗边休闲室", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 19.0, "shift_y": 0.0, "eye": [9620.0, 9540.0, 1520.0], "target": [9760.0, 12280.0, 1520.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 11.085, "rating": 0, "notes": "导入自 scene.json 原始机位 room06", "image": "images/scene_room06.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room07", "label": "07 主卧", "short_label": "主卧", "room": "master_bed", "room_name": "主卧", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 18.0, "shift_y": 0.0, "eye": [1150.0, 4490.0, 1470.0], "target": [3520.0, 2330.0, 1470.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 13.081, "rating": 0, "notes": "导入自 scene.json 原始机位 room07", "image": "images/scene_room07.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room08", "label": "08 主衣帽间", "short_label": "主衣帽间", "room": "wardrobe", "room_name": "主衣帽间", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 16.0, "shift_y": 0.0, "eye": [4210.0, 8140.0, 1480.0], "target": [4150.0, 5520.0, 1480.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 11.675, "rating": 0, "notes": "导入自 scene.json 原始机位 room08", "image": "images/scene_room08.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room09", "label": "09 主卫", "short_label": "主卫", "room": "master_bath", "room_name": "主卫", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 19.0, "shift_y": 0.0, "eye": [1290.0, 8580.0, 1460.0], "target": [1300.0, 12400.0, 1460.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.629, "rating": 0, "notes": "导入自 scene.json 原始机位 room09", "image": "images/scene_room09.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room10", "label": "10 北侧卧室", "short_label": "北侧卧室", "room": "north_bed", "room_name": "北侧卧室", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 17.0, "shift_y": 0.0, "eye": [5580.0, 9340.0, 1500.0], "target": [3980.0, 10960.0, 1500.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.51, "rating": 0, "notes": "导入自 scene.json 原始机位 room10", "image": "images/scene_room10.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room11", "label": "11 玄关侧卧室", "short_label": "玄关侧卧室", "room": "east_bed", "room_name": "玄关侧卧室", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 18.0, "shift_y": -0.14, "eye": [18557.0, 3813.0, 1480.0], "target": [16116.0, 1826.0, 1480.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.308, "rating": 0, "notes": "导入自 scene.json 原始机位 room11", "image": "images/scene_room11.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room12", "label": "12 套内衣帽间与卫浴", "short_label": "套内衣帽间与卫浴", "room": "east_suite", "room_name": "套内衣帽间与卫浴", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 15.0, "shift_y": 0.0, "eye": [19520.0, 3370.0, 1510.0], "target": [20240.0, 1650.0, 1510.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 13.02, "rating": 0, "notes": "导入自 scene.json 原始机位 room12", "image": "images/scene_room12.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room13", "label": "13 洗衣房", "short_label": "洗衣房", "room": "laundry", "room_name": "洗衣房", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 17.0, "shift_y": 0.0, "eye": [18390.0, 6070.0, 1520.0], "target": [20290.0, 5770.0, 1520.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 11.48, "rating": 0, "notes": "导入自 scene.json 原始机位 room13", "image": "images/scene_room13.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room14", "label": "14 客卫", "short_label": "客卫", "room": "guest_bath", "room_name": "客卫", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 16.0, "shift_y": 0.0, "eye": [6700.0, 10120.0, 1500.0], "target": [6840.0, 12400.0, 1500.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 11.245, "rating": 0, "notes": "导入自 scene.json 原始机位 room14", "image": "images/scene_room14.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room15", "label": "15 西阳台", "short_label": "西阳台", "room": "west_balcony", "room_name": "西阳台", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 17.0, "shift_y": 0.0, "eye": [1660.0, 6860.0, 1480.0], "target": [-500.0, 7310.0, 1480.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 13.384, "rating": 0, "notes": "导入自 scene.json 原始机位 room15", "image": "images/scene_room15.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room16", "label": "16 客餐厅回望", "short_label": "客餐厅回望", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 21.0, "shift_y": 0.0, "eye": [13500.0, 3400.0, 1510.0], "target": [6610.0, 6600.0, 1510.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.298, "rating": 0, "notes": "导入自 scene.json 原始机位 room16", "image": "images/scene_room16.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room17", "label": "17 东卧看套内衣帽间", "short_label": "东卧看套内衣帽间", "room": "east_suite", "room_name": "套内衣帽间与卫浴", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 17.0, "shift_y": 0.0, "eye": [18100.0, 3680.0, 1460.0], "target": [20390.0, 4000.0, 1460.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 11.499, "rating": 0, "notes": "导入自 scene.json 原始机位 room17", "image": "images/scene_room17.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "scene_room18", "label": "18 电梯厅", "short_label": "电梯厅", "room": "elevator", "room_name": "电梯厅", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 16.0, "shift_y": 0.0, "eye": [17480.0, 9050.0, 1480.0], "target": [15300.0, 8500.0, 1480.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 11.25, "rating": 0, "notes": "导入自 scene.json 原始机位 room18", "image": "images/scene_room18.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "bird_sw", "label": "鸟瞰 · 西南 45° 轴测", "short_label": "鸟瞰 · 西南 45° 轴测", "room": "whole", "room_name": "整屋总览", "preset_type": "bird", "preset_name": "鸟瞰与结构总览", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": true, "lens": -18.0, "shift_y": 0.0, "eye": [-7345.6, -19275.8, 35009.0], "target": [9925.3, 5389.6, 1567.5], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 8.627, "rating": 0, "notes": "正交鸟瞰 az=-35° el=48°", "image": "images/bird_sw.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "bird_se", "label": "鸟瞰 · 东南 45° 轴测", "short_label": "鸟瞰 · 东南 45° 轴测", "room": "whole", "room_name": "整屋总览", "preset_type": "bird", "preset_name": "鸟瞰与结构总览", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": true, "lens": -18.0, "shift_y": 0.0, "eye": [26935.0, -18978.9, 35009.0], "target": [9664.1, 5686.4, 1567.5], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 8.123, "rating": 0, "notes": "正交鸟瞰 az=35° el=48°", "image": "images/bird_se.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "bird_nw", "label": "鸟瞰 · 西北 45° 轴测", "short_label": "鸟瞰 · 西北 45° 轴测", "room": "whole", "room_name": "整屋总览", "preset_type": "bird", "preset_name": "鸟瞰与结构总览", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": true, "lens": -18.0, "shift_y": 0.0, "eye": [-7606.8, 30351.8, 35009.0], "target": [9664.1, 5686.4, 1567.5], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 8.226, "rating": 0, "notes": "正交鸟瞰 az=-145° el=48°", "image": "images/bird_nw.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "bird_ne", "label": "鸟瞰 · 东北 45° 轴测", "short_label": "鸟瞰 · 东北 45° 轴测", "room": "whole", "room_name": "整屋总览", "preset_type": "bird", "preset_name": "鸟瞰与结构总览", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": true, "lens": -18.0, "shift_y": 0.0, "eye": [27196.1, 30055.0, 35009.0], "target": [9925.3, 5389.6, 1567.5], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 8.535, "rating": 0, "notes": "正交鸟瞰 az=145° el=48°", "image": "images/bird_ne.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "axis_foyer_entry", "label": "轴线 · 门厅入户端景", "short_label": "轴线 · 门厅入户端景", "room": "foyer", "room_name": "门厅", "preset_type": "axis", "preset_name": "入户与轴线一点透视", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 21.0, "shift_y": 0.015, "eye": [16650.0, 9100.0, 1500.0], "target": [16450.0, 6200.0, 1500.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 10.736, "rating": 0, "notes": "", "image": "images/axis_foyer_entry.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "axis_public_east", "label": "轴线 · 餐厅望西侧书房", "short_label": "轴线 · 餐厅望西侧书房", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "axis", "preset_name": "入户与轴线一点透视", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 20.0, "shift_y": 0.01, "eye": [14200.0, 7050.0, 1500.0], "target": [6000.0, 7050.0, 1500.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.185, "rating": 0, "notes": "", "image": "images/axis_public_east.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "axis_living_dining", "label": "轴线 · 客厅南窗望中轴餐厅", "short_label": "轴线 · 客厅南窗望中轴餐厅", "room": "living", "room_name": "客厅", "preset_type": "axis", "preset_name": "入户与轴线一点透视", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 20.0, "shift_y": 0.015, "eye": [11200.0, 1150.0, 1500.0], "target": [11200.0, 8800.0, 1500.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.116, "rating": 0, "notes": "", "image": "images/axis_living_dining.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "axis_dining_living", "label": "轴线 · 餐厅望客厅落地窗", "short_label": "轴线 · 餐厅望客厅落地窗", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "axis", "preset_name": "入户与轴线一点透视", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 20.0, "shift_y": 0.015, "eye": [11200.0, 8800.0, 1500.0], "target": [11200.0, 800.0, 1500.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.335, "rating": 0, "notes": "", "image": "images/axis_dining_living.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "axis_master_suite", "label": "轴线 · 主卧廊道望向梳妆台", "short_label": "轴线 · 主卧廊道望向梳妆台", "room": "wardrobe", "room_name": "主衣帽间", "preset_type": "axis", "preset_name": "入户与轴线一点透视", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 20.0, "shift_y": 0.01, "eye": [4350.0, 8250.0, 1480.0], "target": [4200.0, 5200.0, 1480.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 11.048, "rating": 0, "notes": "", "image": "images/axis_master_suite.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "diag_foyer_rev", "label": "回望 · 门厅（端景看入户门）", "short_label": "回望 · 门厅（端景看入户门）", "room": "foyer", "room_name": "门厅", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 18.0, "shift_y": 0.0, "eye": [16650.0, 6350.0, 1480.0], "target": [16650.0, 9600.0, 1480.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 11.212, "rating": 0, "notes": "", "image": "images/diag_foyer_rev.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "diag_living_rev", "label": "回望 · 客厅（窗边望沙发与餐厅）", "short_label": "回望 · 客厅（窗边望沙发与餐厅）", "room": "living", "room_name": "客厅", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 18.0, "shift_y": 0.0, "eye": [13100.0, 1400.0, 1480.0], "target": [9200.0, 5600.0, 1480.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.111, "rating": 0, "notes": "", "image": "images/diag_living_rev.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "diag_study_rev", "label": "回望 · 书房（南窗望客厅）", "short_label": "回望 · 书房（南窗望客厅）", "room": "study", "room_name": "书房", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 18.0, "shift_y": 0.0, "eye": [5450.0, 1450.0, 1480.0], "target": [8200.0, 3800.0, 1480.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 9.648, "rating": 0, "notes": "", "image": "images/diag_study_rev.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "diag_master_bed_rev", "label": "回望 · 主卧（窗边望床尾衣帽）", "short_label": "回望 · 主卧（窗边望床尾衣帽）", "room": "master_bed", "room_name": "主卧", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 18.0, "shift_y": 0.0, "eye": [1350.0, 1500.0, 1480.0], "target": [3850.0, 4700.0, 1480.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 9.761, "rating": 0, "notes": "", "image": "images/diag_master_bed_rev.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "diag_laundry_rev", "label": "回望 · 洗衣房（内看门洞）", "short_label": "回望 · 洗衣房（内看门洞）", "room": "laundry", "room_name": "洗衣房", "preset_type": "diag", "preset_name": "房间主视角与反向回望", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 16.0, "shift_y": 0.0, "eye": [19950.0, 6100.0, 1460.0], "target": [18300.0, 6000.0, 1460.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 8.622, "rating": 0, "notes": "", "image": "images/diag_laundry_rev.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "elev_living_wall", "label": "立面 · 客厅石材背景墙", "short_label": "立面 · 客厅石材背景墙", "room": "living", "room_name": "客厅", "preset_type": "elev", "preset_name": "立面正视与建筑杂志视角", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 26.0, "shift_y": 0.01, "eye": [8950.0, 2370.0, 1360.0], "target": [11850.0, 2370.0, 1360.0], "width": 1600, "height": 1200, "samples": 96, "elapsed_s": 10.092, "rating": 0, "notes": "", "image": "images/elev_living_wall.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "elev_dining_mural", "label": "立面 · 餐厅水墨壁画", "short_label": "立面 · 餐厅水墨壁画", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "elev", "preset_name": "立面正视与建筑杂志视角", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 26.0, "shift_y": 0.01, "eye": [11550.0, 7600.0, 1380.0], "target": [8300.0, 7600.0, 1380.0], "width": 1600, "height": 1200, "samples": 96, "elapsed_s": 11.745, "rating": 0, "notes": "", "image": "images/elev_dining_mural.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "elev_dining_island", "label": "立面 · 弧形西厨岛台", "short_label": "立面 · 弧形西厨岛台", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "elev", "preset_name": "立面正视与建筑杂志视角", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 26.0, "shift_y": 0.0, "eye": [9350.0, 6900.0, 1320.0], "target": [11820.0, 6900.0, 1320.0], "width": 1600, "height": 1200, "samples": 96, "elapsed_s": 11.743, "rating": 0, "notes": "", "image": "images/elev_dining_island.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "elev_study_desk", "label": "立面 · 书房书桌展示格", "short_label": "立面 · 书房书桌展示格", "room": "study", "room_name": "书房", "preset_type": "elev", "preset_name": "立面正视与建筑杂志视角", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 24.0, "shift_y": 0.01, "eye": [7650.0, 2550.0, 1320.0], "target": [5580.0, 2550.0, 1320.0], "width": 1600, "height": 1200, "samples": 96, "elapsed_s": 11.748, "rating": 0, "notes": "", "image": "images/elev_study_desk.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "elev_master_bed", "label": "立面 · 主卧床头主墙", "short_label": "立面 · 主卧床头主墙", "room": "master_bed", "room_name": "主卧", "preset_type": "elev", "preset_name": "立面正视与建筑杂志视角", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 24.0, "shift_y": 0.01, "eye": [880.0, 2330.0, 1300.0], "target": [3520.0, 2330.0, 1300.0], "width": 1600, "height": 1200, "samples": 96, "elapsed_s": 12.147, "rating": 0, "notes": "", "image": "images/elev_master_bed.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "elev_master_bath", "label": "立面 · 主卫浴缸与窗景", "short_label": "立面 · 主卫浴缸与窗景", "room": "master_bath", "room_name": "主卫", "preset_type": "elev", "preset_name": "立面正视与建筑杂志视角", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 24.0, "shift_y": 0.01, "eye": [1300.0, 9600.0, 1300.0], "target": [1300.0, 12400.0, 1300.0], "width": 1600, "height": 1200, "samples": 96, "elapsed_s": 11.234, "rating": 0, "notes": "", "image": "images/elev_master_bath.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "elev_guest_bath", "label": "立面 · 客卫镜柜台盆", "short_label": "立面 · 客卫镜柜台盆", "room": "guest_bath", "room_name": "客卫", "preset_type": "elev", "preset_name": "立面正视与建筑杂志视角", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 24.0, "shift_y": 0.0, "eye": [6720.0, 10650.0, 1300.0], "target": [6720.0, 12520.0, 1300.0], "width": 1600, "height": 1200, "samples": 96, "elapsed_s": 10.357, "rating": 0, "notes": "", "image": "images/elev_guest_bath.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "low_living_sofa", "label": "低机位 · 客厅沙发平视", "short_label": "低机位 · 客厅沙发平视", "room": "living", "room_name": "客厅", "preset_type": "low", "preset_name": "低机位与坐姿人视", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 19.0, "shift_y": 0.045, "eye": [8950.0, 5150.0, 1050.0], "target": [12200.0, 2100.0, 1050.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.386, "rating": 0, "notes": "", "image": "images/low_living_sofa.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "low_study_chair", "label": "低机位 · 书房坐姿视角", "short_label": "低机位 · 书房坐姿视角", "room": "study", "room_name": "书房", "preset_type": "low", "preset_name": "低机位与坐姿人视", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 20.0, "shift_y": 0.04, "eye": [7600.0, 3900.0, 1080.0], "target": [5400.0, 1900.0, 1080.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.243, "rating": 0, "notes": "", "image": "images/low_study_chair.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "low_master_bed", "label": "低机位 · 主卧床边仰望", "short_label": "低机位 · 主卧床边仰望", "room": "master_bed", "room_name": "主卧", "preset_type": "low", "preset_name": "低机位与坐姿人视", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 19.0, "shift_y": 0.045, "eye": [1100.0, 4200.0, 1020.0], "target": [3400.0, 2000.0, 1020.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.549, "rating": 0, "notes": "", "image": "images/low_master_bed.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "low_dining_table", "label": "低机位 · 餐桌坐姿望中岛", "short_label": "低机位 · 餐桌坐姿望中岛", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "low", "preset_name": "低机位与坐姿人视", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 20.0, "shift_y": 0.04, "eye": [9300.0, 8250.0, 1080.0], "target": [12600.0, 6500.0, 1080.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 12.316, "rating": 0, "notes": "", "image": "images/low_dining_table.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "detail_living_stone", "label": "特写 · 客厅奢石肌理", "short_label": "特写 · 客厅奢石肌理", "room": "living", "room_name": "客厅", "preset_type": "detail", "preset_name": "局部材质与软装特写", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 55.0, "shift_y": 0.0, "eye": [9300.0, 3200.0, 1250.0], "target": [11850.0, 2370.0, 1200.0], "width": 1500, "height": 1000, "samples": 96, "elapsed_s": 10.024, "rating": 0, "notes": "", "image": "images/detail_living_stone.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "detail_dining_art", "label": "特写 · 餐区水墨壁画", "short_label": "特写 · 餐区水墨壁画", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "detail", "preset_name": "局部材质与软装特写", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 45.0, "shift_y": 0.0, "eye": [10850.0, 7600.0, 1450.0], "target": [8300.0, 7600.0, 1400.0], "width": 1500, "height": 1000, "samples": 96, "elapsed_s": 9.107, "rating": 0, "notes": "", "image": "images/detail_dining_art.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "detail_island_top", "label": "特写 · 弧形中岛台面", "short_label": "特写 · 弧形中岛台面", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "detail", "preset_name": "局部材质与软装特写", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 50.0, "shift_y": 0.0, "eye": [10100.0, 6650.0, 1320.0], "target": [11820.0, 6900.0, 960.0], "width": 1500, "height": 1000, "samples": 96, "elapsed_s": 8.926, "rating": 0, "notes": "", "image": "images/detail_island_top.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "detail_foyer_console", "label": "特写 · 门厅挂画与台面", "short_label": "特写 · 门厅挂画与台面", "room": "foyer", "room_name": "门厅", "preset_type": "detail", "preset_name": "局部材质与软装特写", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 55.0, "shift_y": 0.0, "eye": [16450.0, 8200.0, 1350.0], "target": [16450.0, 6900.0, 1250.0], "width": 1500, "height": 1000, "samples": 96, "elapsed_s": 8.435, "rating": 0, "notes": "", "image": "images/detail_foyer_console.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "vert_foyer", "label": "竖屏 · 门厅入户实拍对照", "short_label": "竖屏 · 门厅入户实拍对照", "room": "foyer", "room_name": "门厅", "preset_type": "vert", "preset_name": "竖屏实拍对比专用", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "vertical_hd", "is_vertical": true, "is_ortho": false, "lens": 17.0, "shift_y": 0.0, "eye": [16407.0, 8950.0, 1500.0], "target": [16450.0, 6500.0, 1500.0], "width": 1080, "height": 1920, "samples": 96, "elapsed_s": 11.814, "rating": 0, "notes": "9:16 竖屏实拍对比专用机位", "image": "images/vert_foyer.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "vert_living", "label": "竖屏 · 客厅主视角对照", "short_label": "竖屏 · 客厅主视角对照", "room": "living", "room_name": "客厅", "preset_type": "vert", "preset_name": "竖屏实拍对比专用", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "vertical_hd", "is_vertical": true, "is_ortho": false, "lens": 17.0, "shift_y": -0.015, "eye": [8810.0, 5600.0, 1480.0], "target": [11850.0, 2370.0, 1480.0], "width": 1080, "height": 1920, "samples": 96, "elapsed_s": 14.901, "rating": 0, "notes": "9:16 竖屏实拍对比专用机位", "image": "images/vert_living.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "vert_dining_island", "label": "竖屏 · 餐厅中岛对照", "short_label": "竖屏 · 餐厅中岛对照", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "vert", "preset_name": "竖屏实拍对比专用", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "vertical_hd", "is_vertical": true, "is_ortho": false, "lens": 17.0, "shift_y": -0.015, "eye": [9350.0, 6200.0, 1480.0], "target": [12050.0, 7500.0, 1480.0], "width": 1080, "height": 1920, "samples": 96, "elapsed_s": 10.457, "rating": 0, "notes": "9:16 竖屏实拍对比专用机位", "image": "images/vert_dining_island.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "vert_dining_mural", "label": "竖屏 · 餐区壁画对照", "short_label": "竖屏 · 餐区壁画对照", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "vert", "preset_name": "竖屏实拍对比专用", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "vertical_hd", "is_vertical": true, "is_ortho": false, "lens": 18.0, "shift_y": -0.01, "eye": [10610.0, 5200.0, 1480.0], "target": [10610.0, 8200.0, 1480.0], "width": 1080, "height": 1920, "samples": 96, "elapsed_s": 9.277, "rating": 0, "notes": "9:16 竖屏实拍对比专用机位", "image": "images/vert_dining_mural.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "vert_study", "label": "竖屏 · 书房书桌对照", "short_label": "竖屏 · 书房书桌对照", "room": "study", "room_name": "书房", "preset_type": "vert", "preset_name": "竖屏实拍对比专用", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "vertical_hd", "is_vertical": true, "is_ortho": false, "lens": 17.0, "shift_y": -0.015, "eye": [8150.0, 3250.0, 1480.0], "target": [5580.0, 2550.0, 1480.0], "width": 1080, "height": 1920, "samples": 96, "elapsed_s": 9.441, "rating": 0, "notes": "9:16 竖屏实拍对比专用机位", "image": "images/vert_study.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "vert_master_bed", "label": "竖屏 · 主卧床头对照", "short_label": "竖屏 · 主卧床头对照", "room": "master_bed", "room_name": "主卧", "preset_type": "vert", "preset_name": "竖屏实拍对比专用", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "vertical_hd", "is_vertical": true, "is_ortho": false, "lens": 17.0, "shift_y": -0.015, "eye": [1150.0, 4490.0, 1460.0], "target": [3520.0, 2330.0, 1460.0], "width": 1080, "height": 1920, "samples": 96, "elapsed_s": 9.936, "rating": 0, "notes": "9:16 竖屏实拍对比专用机位", "image": "images/vert_master_bed.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "vert_master_bath", "label": "竖屏 · 主卫浴缸对照", "short_label": "竖屏 · 主卫浴缸对照", "room": "master_bath", "room_name": "主卫", "preset_type": "vert", "preset_name": "竖屏实拍对比专用", "lighting": "day_warm", "lighting_name": "日景暖白（默认）", "tier": "vertical_hd", "is_vertical": true, "is_ortho": false, "lens": 16.0, "shift_y": -0.01, "eye": [1290.0, 9350.0, 1460.0], "target": [1300.0, 12400.0, 1460.0], "width": 1080, "height": 1920, "samples": 96, "elapsed_s": 10.275, "rating": 0, "notes": "9:16 竖屏实拍对比专用机位", "image": "images/vert_master_bath.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "mood_living_dusk", "label": "氛围 · 客厅黄昏暖调", "short_label": "氛围 · 客厅黄昏暖调", "room": "living", "room_name": "客厅", "preset_type": "mood", "preset_name": "灯光氛围变体", "lighting": "dusk_golden", "lighting_name": "暖调黄昏", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 18.0, "shift_y": 0.015, "eye": [8810.0, 5600.0, 1500.0], "target": [11850.0, 2370.0, 1500.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 10.738, "rating": 0, "notes": "", "image": "images/mood_living_dusk.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "mood_living_night", "label": "氛围 · 客厅暖灯夜景", "short_label": "氛围 · 客厅暖灯夜景", "room": "living", "room_name": "客厅", "preset_type": "mood", "preset_name": "灯光氛围变体", "lighting": "night_warm", "lighting_name": "室内暖灯主景", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 18.0, "shift_y": 0.015, "eye": [8810.0, 5600.0, 1500.0], "target": [11850.0, 2370.0, 1500.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 10.658, "rating": 0, "notes": "", "image": "images/mood_living_night.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "mood_dining_dusk", "label": "氛围 · 餐厅黄昏", "short_label": "氛围 · 餐厅黄昏", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "mood", "preset_name": "灯光氛围变体", "lighting": "dusk_golden", "lighting_name": "暖调黄昏", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 19.0, "shift_y": 0.015, "eye": [11820.0, 4400.0, 1500.0], "target": [10610.0, 7970.0, 1500.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 9.64, "rating": 0, "notes": "", "image": "images/mood_dining_dusk.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "mood_dining_night", "label": "氛围 · 餐厅暖灯主景", "short_label": "氛围 · 餐厅暖灯主景", "room": "dining", "room_name": "餐厅与西厨", "preset_type": "mood", "preset_name": "灯光氛围变体", "lighting": "night_warm", "lighting_name": "室内暖灯主景", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 19.0, "shift_y": 0.015, "eye": [11820.0, 4400.0, 1500.0], "target": [10610.0, 7970.0, 1500.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 13.192, "rating": 0, "notes": "", "image": "images/mood_dining_night.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}, {"id": "mood_master_night", "label": "氛围 · 主卧夜灯", "short_label": "氛围 · 主卧夜灯", "room": "master_bed", "room_name": "主卧", "preset_type": "mood", "preset_name": "灯光氛围变体", "lighting": "night_warm", "lighting_name": "室内暖灯主景", "tier": "hd", "is_vertical": false, "is_ortho": false, "lens": 18.0, "shift_y": 0.015, "eye": [1150.0, 4490.0, 1480.0], "target": [3520.0, 2330.0, 1480.0], "width": 1800, "height": 1120, "samples": 96, "elapsed_s": 10.412, "rating": 0, "notes": "", "image": "images/mood_master_night.jpg", "ref_image": null, "ref_label": null, "ref_rotate_deg": 0}]};
+const $ = (id) => document.getElementById(id);
+const BY_ID = Object.fromEntries(DATA.items.map(it => [it.id, it]));
+
+let activeBirdId = DATA.hero.bird_id;
+let activeRoomPin = DATA.room_pins[0] ? DATA.room_pins[0].room : null;
+let activeLocShotId = DATA.room_pins[0] ? DATA.room_pins[0].cover_id : null;
+let mapMode = "rooms";
+let activeFilter = "all";
+let lbSeq = DATA.items.map(x => x.id);
+let lbIdx = 0;
+
+// Masthead & Specs
+$("eyebrow").textContent = DATA.eyebrow;
+$("pageTitle").textContent = DATA.title;
+document.title = DATA.title;
+$("specScale").textContent =
+  `平面外包跨度约 ${(DATA.stats.span_w_mm / 1000).toFixed(1)} × ${(DATA.stats.span_d_mm / 1000).toFixed(1)} m（${DATA.stats.span_w_mm.toLocaleString()} × ${DATA.stats.span_d_mm.toLocaleString()} mm），层高 3,300 mm，覆盖 ${DATA.stats.room_count} 个主要室内外空间。`;
+$("specShots").textContent =
+  `共输出 ${DATA.stats.total} 张渲染成品（其中高清 HD / 9:16 成片 ${DATA.stats.hd_count} 张：横屏 ${DATA.stats.land_count} 张 + 竖屏 9:16 ${DATA.stats.vert_count} 张），按 ${DATA.stats.zone_count} 个空间章节编排。`;
+$("specTech").textContent =
+  `采用两点透视垂直拉直（shift_y）、36mm 全画幅等效焦距及 Blender Cycles OptiX 光线追踪，支持日景暖白 / 暖调黄昏 / 室内暖灯氛围切换。生成于 ${DATA.generated_at}。`;
+$("locSummary").textContent = `${DATA.stats.room_count} 个空间 · ${DATA.stats.total} 张机位`;
+
+// Sticky zone navigation
+const zoneNav = $("zoneNav");
+for (const z of DATA.zones) {
+  const a = document.createElement("a");
+  a.className = "zone-pill";
+  a.href = "#zone-" + z.id;
+  a.dataset.zone = z.id;
+  a.innerHTML = `<span class="zn">${z.num}</span><span>${z.title}</span><span class="zc">${z.item_ids.length}</span>`;
+  zoneNav.appendChild(a);
+}
+
+// Hero board
+function renderHeroBird(id) {
+  const it = BY_ID[id];
+  if (!it) return;
+  activeBirdId = id;
+  $("heroBirdImg").src = it.image;
+  $("heroBirdImg").alt = it.label;
+  $("heroBirdCaption").textContent = it.short_label;
+  document.querySelectorAll("#birdChips button").forEach(b => b.classList.toggle("on", b.dataset.id === id));
+}
+const birdChips = $("birdChips");
+for (const bid of DATA.hero.bird_choices) {
+  const it = BY_ID[bid];
+  if (!it) continue;
+  const b = document.createElement("button");
+  b.textContent = it.short_label.replace(/^鸟瞰\s*·\s*/, "");
+  b.dataset.id = bid;
+  b.onclick = () => renderHeroBird(bid);
+  birdChips.appendChild(b);
+}
+$("heroBirdWrap").onclick = () => openLb(DATA.hero.bird_choices.length ? DATA.hero.bird_choices : [activeBirdId], activeBirdId);
+renderHeroBird(activeBirdId);
+if (DATA.top_map) $("heroTopImg").src = DATA.top_map.image;
+else if (DATA.hero.bird_id && BY_ID[DATA.hero.bird_id]) $("heroTopImg").src = BY_ID[DATA.hero.bird_id].image;
+
+// Hero 3-column highlights
+const heroStrip = $("heroStrip");
+DATA.hero.highlight_ids.forEach((hid, i) => {
+  const it = BY_ID[hid];
+  if (!it) return;
+  const fig = document.createElement("figure");
+  fig.className = "hero-mini";
+  const capText = it.short_label === it.room_name ? it.room_name : `${it.room_name}　${it.short_label}`;
+  fig.innerHTML = `<div class="img-wrap"><img src="${it.image}" alt="${it.label}"></div>
+    <figcaption><span class="fig-idx">0${i + 2}</span>${capText}</figcaption>`;
+  fig.onclick = () => openLb(DATA.hero.highlight_ids, hid);
+  heroStrip.appendChild(fig);
+});
+
+// Floorplan projection onto scene_top.png
+function projectWorld(x, y) {
+  const tm = DATA.top_map;
+  if (tm) {
+    const u = ((x - tm.target[0]) / tm.span_x + 0.5) * 100;
+    const v = (0.5 - (y - tm.target[1]) / tm.span_y) * 100;
+    return [u, v];
+  }
+  const b = DATA.floorplan.bounds || [0, 0, 21900, 13000];
+  return [((x - b[0]) / (b[2] - b[0] || 1)) * 100, (1 - (y - b[1]) / (b[3] - b[1] || 1)) * 100];
+}
+
+if (DATA.top_map) $("mapBase").src = DATA.top_map.image;
+
+function renderMapOverlay() {
+  const dots = $("mapDots");
+  const svg = $("mapSvg");
+  dots.innerHTML = "";
+  svg.innerHTML = "";
+  if (mapMode === "clean") {
+    $("mapHint").textContent = "俯视采用正交平行投影，隐藏屋顶与吊顶，与原图纸同向。";
+    return;
+  }
+  if (mapMode === "rooms") {
+    $("mapHint").textContent = "点选编号圆点或下方按钮，切换对应空间的全部视角。图上方为北。";
+    for (const p of DATA.room_pins) {
+      const [u, v] = projectWorld(p.x, p.y);
+      const b = document.createElement("button");
+      b.className = "pin-btn" + (p.room === activeRoomPin ? " on" : "");
+      b.style.left = u + "%";
+      b.style.top = v + "%";
+      b.title = `${String(p.num).padStart(2, "0")} ${p.name}（${p.item_ids.length} 张）`;
+      b.textContent = p.num;
+      b.onclick = () => selectRoomPin(p.room);
+      dots.appendChild(b);
+    }
+    return;
+  }
+  // 'cams' mode: every interior camera eye + direction arrow
+  $("mapHint").textContent = "松绿为横屏机位，紫褐为 9:16 竖屏机位，橙红为当前预览机位。";
+  const interior = DATA.items.filter(x => !x.is_ortho);
+  for (const it of interior) {
+    const [u, v] = projectWorld(it.eye[0], it.eye[1]);
+    const [tu, tv] = projectWorld(it.target[0], it.target[1]);
+    const dx = tu - u, dy = tv - v;
+    const len = Math.hypot(dx, dy) || 1;
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", u.toFixed(2));
+    line.setAttribute("y1", v.toFixed(2));
+    line.setAttribute("x2", (u + (dx / len) * 3.4).toFixed(2));
+    line.setAttribute("y2", (v + (dy / len) * 3.4).toFixed(2));
+    line.setAttribute("stroke", it.id === activeLocShotId ? "#a54826" : "rgba(255,255,255,0.75)");
+    line.setAttribute("stroke-width", it.id === activeLocShotId ? "0.48" : "0.26");
+    svg.appendChild(line);
+
+    const b = document.createElement("button");
+    b.className = "cam-dot" + (it.is_vertical ? " vert" : "") + (it.id === activeLocShotId ? " on" : "");
+    b.style.left = u + "%";
+    b.style.top = v + "%";
+    b.title = it.label;
+    b.onclick = () => {
+      activeRoomPin = it.room;
+      selectLocShot(it.id);
+    };
+    dots.appendChild(b);
+  }
+}
+
+function selectRoomPin(roomId) {
+  const pin = DATA.room_pins.find(p => p.room === roomId);
+  if (!pin) return;
+  activeRoomPin = roomId;
+  selectLocShot(pin.cover_id);
+}
+
+function selectLocShot(shotId) {
+  const it = BY_ID[shotId];
+  if (!it) return;
+  activeLocShotId = shotId;
+  const pin = DATA.room_pins.find(p => p.room === activeRoomPin) || DATA.room_pins[0];
+  if (pin) {
+    $("locRoomTitle").textContent = `${String(pin.num).padStart(2, "0")}  ${pin.name}（${pin.item_ids.length} 张）`;
+    $("locJumpZone").href = "#zone-" + pin.zone_id;
+    const strip = $("locFilmstrip");
+    strip.innerHTML = "";
+    for (const sid of pin.item_ids) {
+      const sit = BY_ID[sid];
+      if (!sit) continue;
+      const tb = document.createElement("button");
+      tb.className = "film-thumb" + (sit.is_vertical ? " vert" : "") + (sid === shotId ? " on" : "");
+      tb.innerHTML = `<img src="${sit.image}" alt="${sit.label}"><span>${sit.is_vertical ? "9:16" : sit.preset_type}</span>`;
+      tb.title = sit.label;
+      tb.onclick = () => selectLocShot(sid);
+      strip.appendChild(tb);
+    }
+  }
+  const pImg = $("locPreviewImg");
+  pImg.src = it.image;
+  pImg.alt = it.label;
+  pImg.className = it.is_vertical ? "" : "land";
+  $("locShotLabel").textContent = it.label;
+  $("locShotMeta").textContent = `${it.is_ortho ? "正交" : it.lens + "mm"} · ${it.width}×${it.height}`;
+  document.querySelectorAll("#roomChoices button").forEach(b => b.classList.toggle("on", b.dataset.room === activeRoomPin));
+  renderMapOverlay();
+}
+
+const roomChoices = $("roomChoices");
+for (const p of DATA.room_pins) {
+  const b = document.createElement("button");
+  b.textContent = `${String(p.num).padStart(2, "0")}  ${p.name}`;
+  b.dataset.room = p.room;
+  b.onclick = () => selectRoomPin(p.room);
+  roomChoices.appendChild(b);
+}
+$("locPreviewBox").onclick = () => {
+  const pin = DATA.room_pins.find(p => p.room === activeRoomPin);
+  openLb(pin ? pin.item_ids : [activeLocShotId], activeLocShotId);
+};
+$("locOpenLb").onclick = () => $("locPreviewBox").click();
+
+document.querySelectorAll("#mapModes button").forEach(b => {
+  b.onclick = () => {
+    mapMode = b.dataset.mode;
+    document.querySelectorAll("#mapModes button").forEach(x => x.classList.toggle("on", x === b));
+    renderMapOverlay();
+  };
+});
+
+if (activeRoomPin) selectRoomPin(activeRoomPin);
+
+// Multi-image architectural zones
+function matchesFilter(it, f, q) {
+  if (f === "hero" && !["diag", "axis", "elev", "bird"].includes(it.preset_type)) return false;
+  if (f === "vert" && !it.is_vertical) return false;
+  if (f === "mood" && it.preset_type !== "mood") return false;
+  if (f === "detail" && it.preset_type !== "detail") return false;
+  if (q) {
+    const hay = `${it.label} ${it.room_name} ${it.preset_name} ${it.lighting_name} ${it.notes || ""}`.toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+function renderZones() {
+  const q = $("searchBox").value.trim().toLowerCase();
+  const container = $("zonesContainer");
+  container.innerHTML = "";
+  let totalShown = 0;
+
+  for (const z of DATA.zones) {
+    const visibleIds = z.item_ids.filter(id => matchesFilter(BY_ID[id], activeFilter, q));
+    if (!visibleIds.length) continue;
+    totalShown += visibleIds.length;
+
+    const sec = document.createElement("section");
+    sec.className = "zone-section";
+    sec.id = "zone-" + z.id;
+    sec.innerHTML = `
+      <div class="zone-header">
+        <div>
+          <div class="zone-header-left">
+            <span class="zone-num">${z.num}</span>
+            <h3 class="zone-title">${z.title}</h3>
+          </div>
+          <p class="zone-desc">${z.desc}</p>
+        </div>
+        <span class="zone-count">${visibleIds.length} SHOTS</span>
+      </div>
+      <div class="zone-grid"></div>
+    `;
+    const grid = sec.querySelector(".zone-grid");
+    visibleIds.forEach((sid, idx) => {
+      const it = BY_ID[sid];
+      const isLead = idx === 0 && visibleIds.length >= 4 && !it.is_vertical;
+      const fig = document.createElement("figure");
+      fig.className = "shot-card" + (isLead ? " lead" : "");
+      fig.innerHTML = `
+        <div class="shot-img-wrap ${it.is_vertical ? "portrait" : ""}">
+          <img loading="lazy" src="${it.image}" alt="${it.label}">
+          <div class="shot-badges">
+            ${it.is_vertical ? '<span class="s-badge vert">9:16 竖屏</span>' : ''}
+          </div>
+        </div>
+        <figcaption class="shot-cap">
+          <span class="shot-cap-title"><span class="fig-idx" style="font-size:12px">${String(idx + 1).padStart(2, "0")}</span>${it.short_label}</span>
+          <span class="shot-cap-meta">${it.is_ortho ? "ORTHO" : it.lens + "mm"} · ${it.width}×${it.height}</span>
+        </figcaption>
+      `;
+      fig.onclick = () => openLb(visibleIds, sid);
+      grid.appendChild(fig);
+    });
+    container.appendChild(sec);
+  }
+  $("totalVisibleText").textContent = `当前显示 ${totalShown} / ${DATA.stats.total} 张高清成图`;
+}
+
+document.querySelectorAll(".filter-bar button[data-f]").forEach(b => {
+  b.onclick = () => {
+    activeFilter = b.dataset.f;
+    document.querySelectorAll(".filter-bar button[data-f]").forEach(x => x.classList.toggle("on", x === b));
+    renderZones();
+  };
+});
+$("searchBox").oninput = renderZones;
+renderZones();
+
+// Scroll-spy for sticky zone nav
+const spy = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    const zid = e.target.id.replace("zone-", "");
+    document.querySelectorAll(".zone-pill").forEach(p => p.classList.toggle("active", p.dataset.zone === zid));
+  }
+}, { rootMargin: "-20% 0px -65% 0px" });
+document.querySelectorAll(".zone-section").forEach(s => spy.observe(s));
+
+// Theme toggle
+$("btnTheme").onclick = () => {
+  document.body.classList.toggle("dark");
+  $("btnTheme").textContent = document.body.classList.contains("dark") ? "米白画册" : "深色模式";
+};
+
+// Lightbox
+function openLb(seqIds, startId) {
+  lbSeq = seqIds.filter(id => BY_ID[id]);
+  lbIdx = Math.max(0, lbSeq.indexOf(startId));
+  renderLb();
+  $("lightbox").hidden = false;
+}
+function renderLb() {
+  const it = BY_ID[lbSeq[lbIdx]];
+  if (!it) return;
+  $("lbTitle").textContent = it.label;
+  $("lbSub").textContent = `${lbIdx + 1} / ${lbSeq.length} · ${it.room_name}`;
+  $("lbImg").src = it.image;
+  $("btnDownload").href = it.image;
+  $("btnDownload").download = it.id + ".jpg";
+  $("lbMeta").innerHTML = [
+    `分辨率 ${it.width}×${it.height}`,
+    `档位 ${it.tier.toUpperCase()}`,
+    `镜头 ${it.is_ortho ? "正交投影" : it.lens + "mm"}`,
+    it.shift_y ? `shift_y ${it.shift_y}` : "",
+    `氛围 ${it.lighting_name}`,
+    it.samples ? `${it.samples} spp` : "",
+  ].filter(Boolean).map(t => `<span>${t}</span>`).join("");
+}
+$("btnCloseLb").onclick = () => $("lightbox").hidden = true;
+$("btnPrev").onclick = () => { lbIdx = (lbIdx - 1 + lbSeq.length) % lbSeq.length; renderLb(); };
+$("btnNext").onclick = () => { lbIdx = (lbIdx + 1) % lbSeq.length; renderLb(); };
+document.onkeydown = (e) => {
+  if ($("lightbox").hidden) return;
+  if (e.key === "Escape") $("lightbox").hidden = true;
+  if (e.key === "ArrowLeft") $("btnPrev").click();
+  if (e.key === "ArrowRight") $("btnNext").click();
+};
+</script>
+<script>if(new URLSearchParams(location.search).get("embed")==="1"){var s=document.createElement("style");s.textContent=".ext-nav{display:none!important}";document.head.appendChild(s);}</script>
+</body>
+</html>

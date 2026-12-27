@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="gate.js"></script>
+<title>安澜上海 275 · 位置与布局决策系统</title>
+<style>
+:root {
+  --bg:#f4f1eb; --panel:#fcfbf8; --ink:#2a2622; --muted:#6d655b;
+  --line:#d8d1c5; --walnut:#5d412f; --walnut-d:#463022; --accent:#a4582e;
+  --bad:#c23b32; --warn:#c5841d; --good:#237352; --cad:#0d5c55;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Microsoft YaHei","PingFang SC",sans-serif}
+a{color:var(--walnut);text-underline-offset:4px}
+button{font:inherit;border:1px solid #c7bfb2;background:#fbfaf7;color:var(--ink);padding:5px 10px;border-radius:4px;cursor:pointer;transition:.15s}
+button:hover{background:#ebe5da}
+button.on{background:var(--walnut);color:#fff;border-color:var(--walnut)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+button.primary:hover{background:#8c4722}
+button.good{background:var(--good);color:#fff;border-color:var(--good)}
+button.sm{font-size:12px;padding:3px 8px}
+
+/* Top Bar */
+.topbar{position:sticky;top:0;z-index:40;background:#2f2822;color:#f5f1ea;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 2px 10px #0002}
+.brand small{display:block;font:11px Georgia,serif;letter-spacing:2.4px;color:#d6b28f}
+.brand h1{font:600 18px SimSun,serif;letter-spacing:1px;margin:1px 0 0}
+.brand a{color:#e8d3bc;font-size:12px;margin-left:10px}
+.tgroup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.topbar button{background:#433830;color:#f5f1ea;border-color:#615246;font-size:12.5px;padding:5px 10px}
+.topbar button:hover{background:#56473c}
+.topbar button.primary{background:#b25d2f;border-color:#b25d2f}
+.topbar button.on{background:#237352;border-color:#237352}
+.stat-pill{background:#3e342d;border:1px solid #594b40;border-radius:999px;padding:3px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.stat-pill b{color:#f4c58a;margin:0 2px}
+.stat-pill.clean b{color:#78e0b2}
+
+/* Main 2-column Split */
+.workspace{display:grid;grid-template-columns:1.08fr 1fr;gap:14px;padding:12px 16px 26px;max-width:1920px;margin:auto;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;box-shadow:0 1px 4px #0000000a;min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid #e4ddd2;margin-bottom:8px}
+.card-head h2{margin:0;font-size:15.5px;font-weight:600}
+.sub-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+
+/* Floor Plan Stage */
+.plan-stage{position:relative;width:100%;aspect-ratio:2400/1520;background:#e6e1d7;border:1px solid #d4ccc0;border-radius:4px;overflow:hidden;user-select:none}
+.plan-inner{position:absolute;inset:0;transform-origin:0 0;transition:transform .28s cubic-bezier(.25,.8,.25,1)}
+.plan-inner img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+.plan-inner img.patch{z-index:2}
+.plan-inner svg{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+#svgZones{pointer-events:auto}
+.zpoly polygon{fill:transparent;stroke:#5d412f66;stroke-width:3;stroke-dasharray:10 6;cursor:pointer;transition:fill .15s,stroke .15s}
+.zpoly:hover polygon{fill:#a4582e18;stroke:#a4582e;stroke-width:5;stroke-dasharray:none}
+.zpoly.active polygon{fill:#a4582e20;stroke:#a4582e;stroke-width:6;stroke-dasharray:none}
+.zpoly.locked polygon{stroke:#237352;stroke-width:5}
+.zpoly.active.locked polygon{stroke:#237352;stroke-width:7}
+.zlabel-bg{fill:#2f2822d8;stroke:#ffffffcc;stroke-width:2.5;cursor:pointer}
+.zpoly.active .zlabel-bg{fill:#a4582e;stroke:#fff;stroke-width:3.5}
+.zpoly.locked .zlabel-bg{fill:#237352}
+.zlabel{fill:#fff;font:bold 22px Georgia,sans-serif;pointer-events:none}
+#svgDwg polyline{fill:none;stroke:#0d5c55;stroke-width:4;opacity:.9}
+.anno-tag{font:bold 21px "Microsoft YaHei",sans-serif}
+.plan-badge{position:absolute;top:8px;left:8px;z-index:12;background:#2a231ed9;color:#fff;font-size:12px;padding:3px 9px;border-radius:3px;pointer-events:none}
+.plan-badge.right{left:auto;right:8px;background:#237352e0}
+.flash-hint{font-size:12px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+
+/* Plan Curtain & SBS */
+#planCurtain{position:absolute;inset:0;z-index:10;display:none}
+#planCurtainTop{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+#planCurtainTop img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#planCurtainLine{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 8px #0009;z-index:13;pointer-events:none}
+#planCurtainLine::after{content:"⇄";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--walnut);color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+#planCurtainRange{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:14;margin:0}
+#planSbs{position:absolute;inset:0;z-index:10;display:none;grid-template-columns:1fr 1fr;gap:4px;background:#d8d1c5;padding:4px}
+#planSbs .pane{position:relative;overflow:hidden;background:#e6e1d7}
+#planSbs .pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+
+/* Zone Tabs */
+.zone-tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:10px}
+.ztab{display:flex;flex-direction:column;align-items:center;padding:5px 4px;font-size:12px;border:1px solid #cfc7b9;border-radius:4px;background:#f7f4ee;position:relative}
+.ztab b{font:bold 13px Georgia,serif}
+.ztab span{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ztab.on{background:var(--walnut);color:#fff;border-color:var(--walnut)}
+.ztab.on span{color:#e9ddd0}
+.dot{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.dot.bad{background:var(--bad)}
+.dot.good{background:var(--good)}
+
+/* Option Cards */
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px;margin-bottom:10px}
+.opt-card{border:1.5px solid #cfc7b9;border-radius:5px;padding:7px 9px;background:#faf8f3;cursor:pointer;text-align:left;transition:.15s}
+.opt-card:hover{border-color:var(--accent);background:#f3ede2}
+.opt-card.on{border-color:var(--accent);background:#fff7f1;box-shadow:0 0 0 1px var(--accent)}
+.opt-card .top{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:2px}
+.opt-card .name{font-weight:700;font-size:13px}
+.opt-card .keycap{font:11px Georgia,serif;background:#e3dcd0;border-radius:3px;padding:0 5px;color:#4a3f35}
+.opt-card .tag{font-size:11px;color:var(--muted)}
+.opt-card.cur.on{border-color:var(--bad);background:#fff5f4;box-shadow:0 0 0 1px var(--bad)}
+.opt-desc{background:#f3efe7;border-left:3px solid var(--accent);padding:7px 10px;font-size:12.5px;color:#423a32;border-radius:0 4px 4px 0;margin-bottom:10px}
+
+/* 3D Viewer */
+.view3d-wrap{position:relative;width:100%;aspect-ratio:1800/1120;background:#dfd9ce;border:1px solid #cfc7b9;border-radius:4px;overflow:hidden}
+.view3d-sbs{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#cfc7b9}
+.view3d-sbs figure{margin:0;position:relative;background:#e5e0d7;overflow:hidden;cursor:zoom-in}
+.view3d-sbs img{width:100%;height:100%;object-fit:contain;display:block}
+.vbadge{position:absolute;top:7px;left:7px;background:#2f2822d4;color:#fff;font-size:11.5px;padding:2px 8px;border-radius:3px;pointer-events:none;z-index:4}
+.vbadge.after{background:#237352e0;left:auto;right:7px}
+.vbadge.bad{background:#c23b32e0}
+#v3dSingle{position:absolute;inset:0;display:none;cursor:zoom-in}
+#v3dSingle img{width:100%;height:100%;object-fit:contain;display:block}
+#v3dCurtain{position:absolute;inset:0;display:none}
+#v3dCurtain img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#v3dCurtainTop{clip-path:inset(0 50% 0 0);z-index:2}
+#v3dCurtainLine{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 8px #0009;z-index:3;pointer-events:none}
+#v3dCurtainLine::after{content:"⇄";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--walnut);color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+#v3dCurtainRange{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:5;margin:0}
+
+/* Metrics & Notes */
+table.metrics{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px;font-variant-numeric:tabular-nums}
+table.metrics th,table.metrics td{border-bottom:1px solid #e4ddd2;padding:5px 8px;text-align:left}
+table.metrics th{background:#f0ebe1;color:#4a4138;font-weight:600}
+.pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600}
+.pill.bad{background:#fbe6e5;color:var(--bad)}
+.pill.warn{background:#fcf0dc;color:#9b6510}
+.pill.good{background:#e1f3eb;color:var(--good)}
+.pill.ok{background:#ece7de;color:#554c42}
+.lock-row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.lock-row input{flex:1;min-width:160px;font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid #c7bfb2;border-radius:4px;background:#fff}
+
+/* Lightbox & Export Modal */
+.modal{position:fixed;inset:0;background:#1d1915d8;z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
+.modal.open{display:flex}
+.modal-box{background:#fcfbf8;border-radius:8px;max-width:860px;width:100%;max-height:88vh;overflow:auto;padding:18px;box-shadow:0 12px 40px #0006}
+.modal-box textarea{width:100%;height:280px;font:12.5px/1.55 Consolas,"Microsoft YaHei",monospace;padding:10px;border:1px solid #cfc7b9;border-radius:4px;background:#f7f4ee}
+#lightbox img{max-width:94vw;max-height:88vh;border-radius:4px;box-shadow:0 8px 32px #0008}
+
+.kbd-bar{font-size:11.5px;color:#6c6358;text-align:center;padding:0 16px 20px}
+kbd{background:#e5dfd4;border:1px solid #c8c0b3;border-radius:3px;padding:0 5px;font:11px Consolas,monospace;color:#3d352d}
+
+@media(max-width:1180px){
+  .workspace{grid-template-columns:1fr}
+  .zone-tabs{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <small>ANLAN SHANGHAI 275 · PHASE 1 DECISION STUDIO</small>
+    <h1>位置与布局决策系统 <a href="gallery.html" target="_top" class="ext-nav">切换至设计交付稿画册 ↗</a></h1>
+  </div>
+  <div class="tgroup">
+    <span class="stat-pill" id="statLocked">已拍板 <b>0</b>/7 区</span>
+    <span class="stat-pill" id="statP0">P0 碰撞已消除 <b>0</b>/7 项</span>
+  </div>
+  <div class="tgroup">
+    <button id="btnAllCur">全部现状 (v3)</button>
+    <button id="btnAllA">全部推荐 (A)</button>
+    <button class="primary" id="btnGlobalFlip">⇄ 前后瞬切 (Space)</button>
+    <button id="btnExport">导出拍板清单</button>
+  </div>
+</div>
+
+<div class="workspace">
+  <!-- LEFT: Interactive Composite Floor Plan -->
+  <section class="card">
+    <div class="card-head">
+      <h2>正交平面图纸 · 实时多区拼合对比</h2>
+      <div class="tgroup" id="planModes">
+        <button class="sm on" data-pm="composite">交互组合平面</button>
+        <button class="sm" data-pm="curtain">整屋卷帘</button>
+        <button class="sm" data-pm="sbs">整屋并排</button>
+        <button class="sm" data-pm="cad">纯 CAD 标注</button>
+      </div>
+    </div>
+    <div class="sub-bar">
+      <div class="tgroup">
+        <button class="sm on" id="togD">尺寸与碰撞 (D)</button>
+        <button class="sm on" id="togS">门扇轨迹与视线 (S)</button>
+        <button class="sm" id="togDwg">DWG 外框</button>
+      </div>
+      <div class="tgroup">
+        <button class="sm" id="btnZoomZone">放大聚焦当前区</button>
+        <button class="sm" id="btnZoomReset">重置全图</button>
+      </div>
+    </div>
+
+    <div class="plan-stage" id="planStage">
+      <div class="plan-inner" id="planInner">
+        <img id="planBase" src="decision_img/top.jpg" alt="安澜275正交俯视" draggable="false">
+        <img class="patch" id="patch_Z1_A" src="decision_img/optA/top.jpg" alt="Z1-A" style="clip-path:polygon(41.338% 6.600%, 70.073% 6.600%, 70.073% 50.000%, 41.338% 50.000%);display:none" draggable="false">
+<img class="patch" id="patch_Z1_B" src="decision_img/optB/top.jpg" alt="Z1-B" style="clip-path:polygon(41.338% 6.600%, 70.073% 6.600%, 70.073% 50.000%, 41.338% 50.000%);display:none" draggable="false">
+<img class="patch" id="patch_Z1_C" src="decision_img/optC/top.jpg" alt="Z1-C" style="clip-path:polygon(41.338% 6.600%, 70.073% 6.600%, 70.073% 50.000%, 41.338% 50.000%);display:none" draggable="false">
+<img class="patch" id="patch_Z2_A" src="decision_img/optA/top.jpg" alt="Z2-A" style="clip-path:polygon(42.171% 56.576%, 70.073% 56.576%, 70.073% 92.742%, 42.171% 92.742%);display:none" draggable="false">
+<img class="patch" id="patch_Z2_B" src="decision_img/optB/top.jpg" alt="Z2-B" style="clip-path:polygon(42.171% 56.576%, 70.073% 56.576%, 70.073% 92.742%, 42.171% 92.742%);display:none" draggable="false">
+<img class="patch" id="patch_Z3_A" src="decision_img/optA/top.jpg" alt="Z3-A" style="clip-path:polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%);display:none" draggable="false">
+<img class="patch" id="patch_Z3_B" src="decision_img/optB/top.jpg" alt="Z3-B" style="clip-path:polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%);display:none" draggable="false">
+<img class="patch" id="patch_Z4_A" src="decision_img/optA/top.jpg" alt="Z4-A" style="clip-path:polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%);display:none" draggable="false">
+<img class="patch" id="patch_Z4_B" src="decision_img/optB/top.jpg" alt="Z4-B" style="clip-path:polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%);display:none" draggable="false">
+<img class="patch" id="patch_Z5_A" src="decision_img/optA/top.jpg" alt="Z5-A" style="clip-path:polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 60.521%, 94.645% 60.521%, 94.645% 92.742%, 71.739% 92.742%);display:none" draggable="false">
+<img class="patch" id="patch_Z5_B" src="decision_img/optB/top.jpg" alt="Z5-B" style="clip-path:polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 60.521%, 94.645% 60.521%, 94.645% 92.742%, 71.739% 92.742%);display:none" draggable="false">
+<img class="patch" id="patch_Z6_A" src="decision_img/optA/top.jpg" alt="Z6-A" style="clip-path:polygon(8.437% 58.220%, 41.754% 58.220%, 41.754% 89.126%, 8.437% 89.126%);display:none" draggable="false">
+<img class="patch" id="patch_Z6_B" src="decision_img/optB/top.jpg" alt="Z6-B" style="clip-path:polygon(8.437% 58.220%, 41.754% 58.220%, 41.754% 89.126%, 8.437% 89.126%);display:none" draggable="false">
+<img class="patch" id="patch_Z7_A" src="decision_img/optA/top.jpg" alt="Z7-A" style="clip-path:polygon(21.139% 7.258%, 33.633% 7.258%, 33.633% 34.547%, 21.139% 34.547%);display:none" draggable="false">
+<img class="patch" id="patch_Z7_B" src="decision_img/optB/top.jpg" alt="Z7-B" style="clip-path:polygon(21.139% 7.258%, 33.633% 7.258%, 33.633% 34.547%, 21.139% 34.547%);display:none" draggable="false">
+        <svg id="svgDwg" viewBox="0 0 2400 1520" style="display:none"><polyline points="2267.47,1349.71 2232.50,1349.71"/><polyline points="2232.50,1349.71 2232.50,1409.68"/><polyline points="2242.49,1369.70 2242.49,1409.68"/><polyline points="2232.50,1409.68 2227.49,1409.68"/><polyline points="2304.46,1429.67 2227.49,1429.67"/><polyline points="2284.46,1409.68 2242.49,1409.68"/><polyline points="2227.49,1409.68 2227.49,1429.67"/><polyline points="2227.49,1409.68 1753.73,1409.68"/><polyline points="2227.49,1417.67 1753.73,1417.67"/><polyline points="2227.49,1429.67 1753.73,1429.67"/><polyline points="2227.49,1421.67 1753.73,1421.67"/><polyline points="1753.73,1409.68 1753.73,1429.67"/><polyline points="1753.73,1409.68 1721.74,1409.68"/><polyline points="2101.56,1349.71 2101.56,1409.68"/><polyline points="2267.47,1369.70 2267.47,1089.84"/><polyline points="2267.47,1089.84 2196.50,1089.84"/><polyline points="2196.50,1089.84 2196.50,1079.84"/><polyline points="2111.54,1089.84 2111.54,1079.84"/><polyline points="2111.54,1089.84 2101.56,1089.84"/><polyline points="2101.56,1089.84 2101.56,1349.71"/><polyline points="2091.55,1409.68 2091.55,1079.84"/><polyline points="2091.55,1079.84 2111.54,1079.84"/><polyline points="2196.50,1079.84 2267.47,1079.84"/><polyline points="2267.47,1079.84 2267.47,929.92"/><polyline points="2287.46,1249.76 2287.46,700.04"/><polyline points="2267.47,929.92 2101.56,929.92"/><polyline points="2101.56,929.92 2101.56,989.88"/><polyline points="2101.56,989.88 2091.55,989.88"/><polyline points="2091.55,989.88 2091.55,884.94"/><polyline points="2091.55,884.94 2086.56,884.94"/><polyline points="2086.56,884.94 2086.56,874.94"/><polyline points="1991.62,884.94 1991.62,874.94"/><polyline points="2086.56,874.94 2091.55,874.94"/><polyline points="2091.55,874.94 2091.55,846.96"/><polyline points="2091.55,846.96 2101.56,846.96"/><polyline points="2091.55,766.99 2101.56,766.99"/><polyline points="2101.56,846.96 2101.56,919.92"/><polyline points="2101.56,919.92 2267.47,919.92"/><polyline points="2267.47,919.92 2267.47,755.00"/><polyline points="2267.47,755.00 2101.56,755.00"/><polyline points="2101.56,766.99 2101.56,755.00"/><polyline points="2091.55,766.99 2091.55,740.01"/><polyline points="2091.55,740.01 1929.65,740.01"/><polyline points="2287.46,700.04 1929.65,700.04"/><polyline points="1929.65,740.01 1929.65,700.04"/><polyline points="1755.22,740.01 1755.22,700.04"/><polyline points="1755.22,740.01 1681.75,740.01"/><polyline points="1755.22,700.04 1721.74,700.04"/><polyline points="1827.38,414.67 1721.74,414.67"/><polyline points="1827.38,390.69 1721.74,390.69"/><polyline points="1681.75,740.01 1681.75,400.17"/><polyline points="1721.74,700.04 1721.74,90.33"/><polyline points="1797.70,414.67 1797.70,390.69"/><polyline points="1827.38,414.67 1827.38,390.69"/><polyline points="1921.34,414.67 1921.34,390.69"/><polyline points="1681.75,400.17 1608.79,400.17"/><polyline points="1608.79,400.17 1608.79,380.18"/><polyline points="1438.87,400.17 1438.87,380.18"/><polyline points="1608.79,380.18 1681.75,380.18"/><polyline points="1681.75,380.18 1681.75,110.32"/><polyline points="1681.75,110.32 1621.80,110.32"/><polyline points="1621.80,110.32 1621.80,90.33"/><polyline points="1621.80,110.32 1423.90,110.32"/><polyline points="1621.80,102.33 1423.90,102.33"/><polyline points="1621.80,90.33 1423.90,90.33"/><polyline points="1621.80,98.33 1423.90,98.33"/><polyline points="1423.90,110.32 1423.90,90.33"/><polyline points="1423.90,110.32 1361.93,110.32"/><polyline points="1361.93,110.32 1361.93,380.18"/><polyline points="1438.87,380.18 1361.93,380.18"/><polyline points="1438.87,400.17 1258.97,400.17"/><polyline points="1258.97,400.17 1258.97,380.18"/><polyline points="1089.05,400.17 1089.05,380.18"/><polyline points="1258.97,380.18 1341.94,380.18"/><polyline points="1341.94,380.18 1341.94,170.29"/><polyline points="1341.94,170.29 1341.94,110.32"/><polyline points="1341.94,110.32 1298.45,110.32"/><polyline points="1298.45,110.32 1298.45,90.33"/><polyline points="1298.45,110.32 523.82,110.32"/><polyline points="1298.45,102.33 523.82,102.33"/><polyline points="1298.45,90.33 523.82,90.33"/><polyline points="1298.45,98.33 523.82,98.33"/><polyline points="523.82,110.32 523.82,90.33"/><polyline points="1089.05,380.18 1012.10,380.18"/><polyline points="1012.10,380.18 1012.10,275.24"/><polyline points="1012.10,275.24 1042.08,275.24"/><polyline points="1012.10,320.22 1037.09,320.22"/><polyline points="1042.08,275.24 1042.08,150.30"/><polyline points="1042.08,150.30 992.11,150.30"/><polyline points="992.11,150.30 992.11,110.32"/><polyline points="1089.05,400.17 909.14,400.17"/><polyline points="909.14,400.17 909.14,390.18"/><polyline points="909.14,390.18 992.11,390.18"/><polyline points="992.11,390.18 992.11,275.24"/><polyline points="992.11,275.24 972.12,275.24"/><polyline points="972.12,275.24 972.12,110.32"/><polyline points="812.18,110.32 812.18,390.18"/><polyline points="812.18,390.18 824.18,390.18"/><polyline points="824.18,390.18 824.18,400.17"/><polyline points="824.18,400.17 812.18,400.17"/><polyline points="812.18,400.17 812.18,410.17"/><polyline points="812.18,410.17 802.20,410.17"/><polyline points="802.20,410.17 802.20,110.32"/><polyline points="523.82,110.32 512.33,110.32"/><polyline points="512.33,110.32 512.33,210.28"/><polyline points="512.33,210.28 512.33,520.11"/><polyline points="512.33,520.11 802.20,520.11"/><polyline points="802.20,520.11 802.20,505.13"/><polyline points="802.20,505.13 812.18,505.13"/><polyline points="812.18,505.13 812.18,595.08"/><polyline points="812.18,595.08 802.20,595.08"/><polyline points="802.20,595.08 802.20,530.12"/><polyline points="802.20,530.12 432.38,530.12"/><polyline points="432.38,530.12 432.38,590.08"/><polyline points="432.38,590.08 422.38,590.08"/><polyline points="422.38,590.08 422.38,530.12"/><polyline points="422.38,530.12 372.41,530.12"/><polyline points="372.41,530.12 372.41,510.13"/><polyline points="287.45,530.12 287.45,510.13"/><polyline points="372.41,510.13 492.34,510.13"/><polyline points="492.34,510.13 492.34,175.29"/><polyline points="492.34,175.29 432.38,175.29"/><polyline points="432.38,175.29 432.38,110.32"/><polyline points="432.38,110.32 407.40,110.32"/><polyline points="407.40,110.32 407.40,90.33"/><polyline points="407.40,110.32 302.45,110.32"/><polyline points="407.40,102.33 302.45,102.33"/><polyline points="407.40,90.33 302.45,90.33"/><polyline points="407.40,98.33 302.45,98.33"/><polyline points="287.45,110.32 287.45,110.32"/><polyline points="202.49,195.27 202.49,195.27"/><polyline points="287.45,510.13 267.46,510.13"/><polyline points="267.46,510.13 267.46,465.15"/><polyline points="267.46,465.15 202.49,465.15"/><polyline points="202.49,465.15 202.49,420.17"/><polyline points="202.49,420.17 182.50,420.17"/><polyline points="202.49,420.17 202.49,210.28"/><polyline points="194.50,420.17 194.50,210.28"/><polyline points="182.50,420.17 182.50,210.28"/><polyline points="190.49,420.17 190.49,210.28"/><polyline points="202.49,210.28 202.49,210.28"/><polyline points="302.45,110.32 302.45,110.32"/><polyline points="302.45,110.32 297.22,110.46 292.01,110.87 286.80,111.55 281.66,112.51 276.58,113.73 271.56,115.20 266.62,116.95 261.79,118.97 257.06,121.22 252.46,123.71 248.02,126.45 243.70,129.41 239.54,132.60 235.56,135.99 231.77,139.60 228.17,143.40 224.76,147.36 221.59,151.51 218.62,155.83 215.88,160.30 213.38,164.89 211.13,169.62 209.14,174.45 207.38,179.39 205.90,184.41 204.67,189.48 203.71,194.64 203.04,199.82 202.63,205.05 202.49,210.28"/><polyline points="302.45,102.33 296.78,102.48 291.17,102.92 285.55,103.65 280.01,104.68 274.51,106.00 269.09,107.62 263.76,109.49 258.53,111.66 253.44,114.09 248.47,116.78 243.65,119.73 238.99,122.94 234.50,126.39 230.21,130.05 226.10,133.94 222.22,138.03 218.54,142.33 215.11,146.82 211.90,151.48 208.97,156.30 206.26,161.26 203.83,166.36 201.67,171.59 199.78,176.91 198.17,182.34 196.85,187.83 195.82,193.39 195.10,198.98 194.64,204.62 194.50,210.28"/><polyline points="302.45,90.33 296.16,90.49 289.90,90.99 283.68,91.81 277.51,92.95 271.39,94.42 265.37,96.20 259.46,98.30 253.66,100.70 247.99,103.41 242.47,106.40 237.12,109.68 231.94,113.24 226.97,117.06 222.19,121.13 217.63,125.46 213.31,130.01 209.23,134.79 205.42,139.78 201.84,144.95 198.58,150.30 195.58,155.82 192.86,161.48 190.46,167.29 188.38,173.20 186.60,179.22 185.11,185.33 183.98,191.50 183.17,197.74 182.66,204.00 182.50,210.28"/><polyline points="302.45,98.33 296.59,98.48 290.74,98.94 284.93,99.71 279.17,100.78 273.46,102.14 267.84,103.80 262.32,105.76 256.92,108.00 251.62,110.53 246.48,113.33 241.46,116.39 236.64,119.70 231.98,123.27 227.54,127.09 223.27,131.12 219.26,135.37 215.45,139.82 211.87,144.48 208.56,149.29 205.49,154.30 202.70,159.45 200.16,164.74 197.93,170.15 195.98,175.68 194.30,181.29 192.94,186.99 191.88,192.77 191.11,198.57 190.66,204.41 190.49,210.28"/><polyline points="287.45,530.12 262.46,530.12"/><polyline points="262.46,530.12 262.46,540.10"/><polyline points="262.46,540.10 242.47,540.10"/><polyline points="242.47,540.10 242.47,530.12"/><polyline points="242.47,530.12 182.50,530.12"/><polyline points="182.50,530.12 182.50,510.13"/><polyline points="182.50,530.12 112.54,530.12"/><polyline points="182.50,522.12 112.54,522.12"/><polyline points="182.50,510.13 112.54,510.13"/><polyline points="182.50,518.12 112.54,518.12"/><polyline points="112.54,530.12 112.54,530.12"/><polyline points="82.56,555.10 82.56,555.10"/><polyline points="112.54,530.12 112.54,530.12"/><polyline points="112.54,530.12 110.98,530.15 109.39,530.27 107.86,530.48 106.30,530.77 104.78,531.13 103.27,531.59 101.78,532.11 100.34,532.70 98.93,533.38 97.54,534.13 96.19,534.95 94.92,535.85 93.67,536.80 92.47,537.82 91.34,538.90 90.26,540.04 89.23,541.23 88.27,542.47 87.38,543.76 86.57,545.10 85.82,546.49 85.13,547.90 84.53,549.36 84.02,550.83 83.57,552.34 83.21,553.86 82.92,555.41 82.70,556.96 82.58,558.52 82.56,560.10"/><polyline points="112.54,522.12 110.54,522.17 108.58,522.33 106.61,522.59 104.64,522.94 102.70,523.41 100.80,523.97 98.93,524.64 97.08,525.40 95.30,526.25 93.55,527.21 91.85,528.25 90.22,529.37 88.63,530.59 87.12,531.88 85.68,533.25 84.31,534.68 83.02,536.20 81.82,537.78 80.69,539.40 79.63,541.10 78.70,542.85 77.83,544.65 77.06,546.49 76.42,548.37 75.84,550.27 75.38,552.20 75.02,554.16 74.76,556.14 74.59,558.11 74.54,560.10"/><polyline points="112.54,510.13 109.92,510.19 107.30,510.39 104.71,510.74 102.14,511.21 99.60,511.83 97.10,512.57 94.63,513.44 92.21,514.44 89.86,515.57 87.55,516.82 85.32,518.18 83.16,519.67 81.07,521.25 79.08,522.96 77.18,524.75 75.38,526.65 73.70,528.64 72.10,530.72 70.63,532.88 69.26,535.12 68.02,537.41 66.89,539.77 65.88,542.18 65.02,544.66 64.25,547.17 63.65,549.71 63.17,552.28 62.83,554.88 62.64,557.48 62.57,560.10"/><polyline points="112.54,518.12 110.33,518.18 108.14,518.35 105.96,518.64 103.80,519.03 101.66,519.55 99.55,520.17 97.49,520.90 95.47,521.74 93.48,522.70 91.54,523.75 89.66,524.90 87.86,526.13 86.11,527.47 84.46,528.90 82.85,530.42 81.34,532.02 79.92,533.69 78.58,535.42 77.33,537.24 76.18,539.11 75.14,541.04 74.18,543.02 73.34,545.06 72.62,547.12 71.98,549.24 71.47,551.38 71.06,553.54 70.78,555.71 70.61,557.90 70.56,560.10"/><polyline points="82.56,560.10 82.56,560.10"/><polyline points="82.56,560.10 82.56,799.98"/><polyline points="74.54,560.10 74.54,799.98"/><polyline points="62.57,560.10 62.57,799.98"/><polyline points="70.56,560.10 70.56,799.98"/><polyline points="82.56,799.98 82.56,799.98"/><polyline points="112.54,829.97 112.54,829.97"/><polyline points="82.56,799.98 82.58,801.56 82.70,803.12 82.92,804.67 83.21,806.22 83.57,807.74 84.02,809.25 84.53,810.72 85.13,812.18 85.82,813.60 86.57,814.98 87.38,816.32 88.27,817.61 89.23,818.85 90.26,820.04 91.34,821.18 92.47,822.26 93.67,823.28 94.92,824.24 96.19,825.13 97.54,825.95 98.93,826.70 100.34,827.38 101.78,827.97 103.27,828.49 104.78,828.95 106.30,829.31 107.86,829.60 109.39,829.80 110.98,829.92 112.54,829.97"/><polyline points="74.54,799.98 74.59,801.97 74.76,803.94 75.02,805.92 75.38,807.88 75.84,809.81 76.42,811.71 77.06,813.60 77.83,815.43 78.70,817.23 79.63,818.98 80.69,820.66 81.82,822.30 83.02,823.89 84.31,825.39 85.68,826.83 87.12,828.20 88.63,829.49 90.22,830.71 91.85,831.84 93.55,832.87 95.30,833.83 97.08,834.68 98.93,835.44 100.80,836.11 102.70,836.67 104.64,837.12 106.61,837.49 108.58,837.75 110.54,837.92 112.54,837.96"/><polyline points="62.57,799.98 62.64,802.61 62.83,805.20 63.17,807.80 63.65,810.37 64.25,812.91 65.02,815.42 65.88,817.90 66.89,820.31 68.02,822.67 69.26,824.96 70.63,827.20 72.10,829.36 73.70,831.44 75.38,833.43 77.18,835.32 79.08,837.12 81.07,838.83 83.16,840.41 85.32,841.88 87.55,843.27 89.86,844.51 92.21,845.64 94.63,846.64 97.10,847.51 99.60,848.25 102.14,848.86 104.71,849.33 107.30,849.68 109.92,849.89 112.54,849.95"/><polyline points="70.56,799.98 70.61,802.18 70.78,804.37 71.06,806.54 71.47,808.70 71.98,810.84 72.62,812.96 73.34,815.02 74.18,817.05 75.14,819.04 76.18,820.97 77.33,822.84 78.58,824.66 79.92,826.39 81.34,828.07 82.85,829.66 84.46,831.18 86.11,832.61 87.86,833.95 89.66,835.18 91.54,836.33 93.48,837.38 95.47,838.33 97.49,839.18 99.55,839.91 101.66,840.53 103.80,841.05 105.96,841.44 108.14,841.73 110.33,841.90 112.54,841.96"/><polyline points="112.54,829.97 182.50,829.97"/><polyline points="112.54,837.96 182.50,837.96"/><polyline points="112.54,849.95 182.50,849.95"/><polyline points="112.54,841.96 182.50,841.96"/><polyline points="182.50,829.97 182.50,849.95"/><polyline points="182.50,829.97 242.47,829.97"/><polyline points="242.47,829.97 242.47,819.96"/><polyline points="242.47,819.96 262.46,819.96"/><polyline points="262.46,819.96 262.46,829.97"/><polyline points="262.46,829.97 267.46,829.97"/><polyline points="267.46,829.97 267.46,899.93"/><polyline points="267.46,899.93 202.49,899.93"/><polyline points="202.49,899.93 202.49,936.91"/><polyline points="202.49,936.91 182.50,936.91"/><polyline points="202.49,936.91 202.49,1249.76"/><polyline points="194.50,936.91 194.50,1249.76"/><polyline points="182.50,936.91 182.50,1249.76"/><polyline points="190.49,936.91 190.49,1249.76"/><polyline points="202.49,1254.76 202.49,1254.76"/><polyline points="297.43,1349.71 297.43,1349.71"/><polyline points="202.49,1249.76 202.49,1249.76"/><polyline points="202.49,1249.76 202.63,1254.99 203.04,1260.20 203.71,1265.38 204.67,1270.54 205.90,1275.63 207.38,1280.65 209.14,1285.59 211.13,1290.40 213.38,1295.13 215.88,1299.74 218.62,1304.19 221.59,1308.51 224.76,1312.66 228.17,1316.64 231.77,1320.44 235.56,1324.03 239.54,1327.43 243.70,1330.62 248.02,1333.59 252.46,1336.32 257.06,1338.82 261.79,1341.07 266.62,1343.07 271.56,1344.82 276.58,1346.29 281.66,1347.53 286.80,1348.48 292.01,1349.17 297.22,1349.58 302.45,1349.71"/><polyline points="194.50,1249.76 194.64,1255.41 195.10,1261.04 195.82,1266.65 196.85,1272.19 198.17,1277.70 199.78,1283.11 201.67,1288.44 203.83,1293.67 206.26,1298.76 208.97,1303.73 211.90,1308.55 215.11,1313.20 218.54,1317.70 222.22,1321.99 226.10,1326.09 230.21,1329.98 234.50,1333.65 238.99,1337.08 243.65,1340.29 248.47,1343.24 253.44,1345.94 258.53,1348.38 263.76,1350.54 269.09,1352.42 274.51,1354.03 280.01,1355.35 285.55,1356.37 291.17,1357.12 296.78,1357.56 302.45,1357.71"/><polyline points="182.50,1249.76 182.66,1256.04 183.17,1262.30 183.98,1268.52 185.11,1274.70 186.60,1280.80 188.38,1286.82 190.46,1292.74 192.86,1298.55 195.58,1304.21 198.58,1309.72 201.84,1315.09 205.42,1320.26 209.23,1325.24 213.31,1330.02 217.63,1334.56 222.19,1338.89 226.97,1342.98 231.94,1346.80 237.12,1350.35 242.47,1353.62 247.99,1356.63 253.66,1359.34 259.46,1361.74 265.37,1363.84 271.39,1365.61 277.51,1367.09 283.68,1368.23 289.90,1369.03 296.16,1369.54 302.45,1369.70"/><polyline points="190.49,1249.76 190.66,1255.61 191.11,1261.46 191.88,1267.27 192.94,1273.03 194.30,1278.73 195.98,1284.35 197.93,1289.87 200.16,1295.28 202.70,1300.59 205.49,1305.73 208.56,1310.73 211.87,1315.56 215.45,1320.21 219.26,1324.66 223.27,1328.92 227.54,1332.95 231.98,1336.76 236.64,1340.32 241.46,1343.65 246.48,1346.70 251.62,1349.50 256.92,1352.02 262.32,1354.27 267.84,1356.22 273.46,1357.89 279.17,1359.26 284.93,1360.32 290.74,1361.10 296.59,1361.56 302.45,1361.71"/><polyline points="302.45,1349.71 302.45,1349.71"/><polyline points="302.45,1349.71 917.14,1349.71"/><polyline points="302.45,1357.71 917.14,1357.71"/><polyline points="302.45,1369.70 917.14,1369.70"/><polyline points="302.45,1361.71 917.14,1361.71"/><polyline points="917.14,1349.71 917.14,1369.70"/><polyline points="562.32,1349.71 562.32,1284.75"/><polyline points="562.32,1284.75 642.26,1284.75"/><polyline points="642.26,1284.75 642.26,894.93"/><polyline points="642.26,894.93 422.38,894.93"/><polyline points="422.38,894.93 422.38,715.02"/><polyline points="422.38,715.02 502.34,715.02"/><polyline points="502.34,715.02 502.34,725.01"/><polyline points="502.34,725.01 432.38,725.01"/><polyline points="432.38,725.01 432.38,884.94"/><polyline points="432.38,884.94 802.20,884.94"/><polyline points="802.20,884.94 802.20,725.01"/><polyline points="802.20,725.01 737.23,725.01"/><polyline points="737.23,725.01 737.23,715.02"/><polyline points="737.23,715.02 802.20,715.02"/><polyline points="802.20,715.02 802.20,705.02"/><polyline points="802.20,705.02 812.18,705.02"/><polyline points="812.18,705.02 812.18,879.94"/><polyline points="812.18,879.94 847.18,879.94"/><polyline points="847.18,894.93 662.26,894.93"/><polyline points="662.26,894.93 662.26,1289.74"/><polyline points="662.26,1289.74 662.26,1349.71"/><polyline points="932.14,1289.74 932.14,1349.71"/><polyline points="932.14,1349.71 917.14,1349.71"/><polyline points="992.11,1369.70 917.14,1369.70"/><polyline points="932.14,1289.74 932.14,1249.76"/><polyline points="932.14,1249.76 1002.10,1249.76"/><polyline points="1002.10,939.91 954.12,939.91"/><polyline points="954.12,939.91 954.12,894.93"/><polyline points="954.12,894.93 847.18,894.93"/><polyline points="847.18,879.94 1012.10,879.94"/><polyline points="1012.10,879.94 1012.10,939.91"/><polyline points="1012.10,1254.76 1012.10,1409.68"/><polyline points="992.11,1369.70 992.11,1429.67"/><polyline points="1012.10,1409.68 1062.07,1409.68"/><polyline points="992.11,1429.67 1062.07,1429.67"/><polyline points="1062.07,1409.68 1062.07,1429.67"/><polyline points="1062.07,1409.68 1636.78,1409.68"/><polyline points="1062.07,1417.67 1636.78,1417.67"/><polyline points="1062.07,1429.67 1636.78,1429.67"/><polyline points="1062.07,1421.67 1636.78,1421.67"/><polyline points="1636.78,1409.68 1636.78,1429.67"/><polyline points="1636.78,1409.68 1668.77,1409.68"/><polyline points="1668.77,1409.68 1668.77,1254.76"/><polyline points="1681.75,1254.76 1681.75,874.94"/><polyline points="1681.75,874.94 1721.74,874.94"/><polyline points="1721.74,874.94 1721.74,914.92"/><polyline points="1721.74,914.92 1971.62,914.92"/><polyline points="1971.62,914.92 1971.62,874.94"/><polyline points="1991.62,874.94 1971.62,874.94"/><polyline points="1991.62,884.94 1981.61,884.94"/><polyline points="1981.61,884.94 1981.61,924.92"/><polyline points="1981.61,924.92 1721.74,924.92"/><polyline points="1721.74,924.92 1721.74,1349.71"/><polyline points="1721.74,1349.71 1721.74,1409.68"/><polyline points="2287.46,1249.76 2337.43,1249.76"/><polyline points="2337.43,1249.76 2337.43,1369.70"/><polyline points="2337.43,1369.70 2267.47,1369.70"/><polyline points="2304.46,1369.70 2304.46,1429.67"/><polyline points="2284.46,1369.70 2284.46,1409.68"/><polyline points="2284.46,1369.70 2242.49,1369.70"/><polyline points="1753.73,1429.67 1636.78,1429.67"/><polyline points="182.50,936.91 182.50,849.95"/><polyline points="182.50,420.17 182.50,510.13"/><polyline points="523.82,90.33 407.40,90.33"/><polyline points="1423.90,90.33 1298.45,90.33"/><polyline points="1621.80,90.33 1721.74,90.33"/><polyline points="2232.50,1349.71 2232.50,1269.75"/><polyline points="2242.49,1349.71 2242.49,1279.75"/><polyline points="2232.50,1269.75 2267.47,1269.75"/><polyline points="2242.49,1279.75 2267.47,1279.75"/><polyline points="2242.49,919.92 2242.49,894.93"/><polyline points="2247.48,919.92 2247.48,899.93"/><polyline points="2242.49,894.93 2267.47,894.93"/><polyline points="2247.48,899.93 2267.47,899.93"/><polyline points="1281.96,380.18 1281.96,310.22"/><polyline points="1291.94,380.18 1291.94,320.22"/><polyline points="1281.96,310.22 1341.94,310.22"/><polyline points="1291.94,320.22 1341.94,320.22"/><polyline points="1316.95,310.22 1316.95,285.23"/><polyline points="1321.94,310.22 1321.94,290.23"/><polyline points="1316.95,285.23 1341.94,285.23"/><polyline points="1321.94,290.23 1341.94,290.23"/><polyline points="1042.08,275.24 1042.08,380.18"/><polyline points="1037.09,275.24 1037.09,370.20"/><polyline points="1037.09,370.20 1012.10,370.20"/><polyline points="937.13,110.32 937.13,230.26"/><polyline points="947.14,110.32 947.14,220.26"/><polyline points="937.13,230.26 972.12,230.26"/><polyline points="947.14,220.26 972.12,220.26"/><polyline points="432.38,175.29 432.38,250.25"/><polyline points="437.38,175.29 437.38,210.28"/><polyline points="437.38,215.26 437.38,240.25"/><polyline points="432.38,250.25 492.34,250.25"/><polyline points="437.38,240.25 492.34,240.25"/><polyline points="437.38,215.26 492.34,215.26"/><polyline points="437.38,210.28 492.34,210.28"/><polyline points="437.38,210.28 452.38,210.28"/><polyline points="452.38,210.28 452.38,175.29"/><polyline points="2287.46,1249.76 2267.47,1249.76"/><polyline points="1721.74,924.92 1721.74,914.92"/><polyline points="1721.74,914.92 1681.75,914.92"/><polyline points="1721.74,1409.68 1721.74,1429.67"/><polyline points="1668.77,1409.68 1668.77,1429.67"/><polyline points="2091.55,740.01 2287.46,740.01"/><polyline points="1721.74,360.19 1681.75,360.19"/><polyline points="1721.74,260.24 1681.75,260.24"/><polyline points="1681.75,380.18 1681.75,400.17"/><polyline points="1681.75,110.32 1681.75,90.33"/><polyline points="1042.08,150.30 972.12,150.30 972.12,275.24 1042.08,275.24"/><polyline points="512.33,110.32 432.38,110.32 432.38,175.29 512.33,175.29"/><polyline points="267.46,465.15 182.50,465.15 182.50,530.12 267.46,530.12"/><polyline points="182.50,829.97 267.46,829.97 267.46,899.93 182.50,899.93"/><polyline points="642.26,1284.75 662.26,1284.75"/><polyline points="932.14,1249.76 1012.10,1249.76 1012.10,1314.72 932.14,1314.72"/><polyline points="954.12,939.91 1012.10,939.91 1012.10,879.94 954.12,879.94"/><polyline points="1668.77,1254.76 1681.75,1254.76"/><polyline points="1921.34,414.67 1970.33,414.67"/><polyline points="1921.34,390.69 1994.30,390.69"/><polyline points="1970.33,414.67 1970.33,549.10"/><polyline points="1994.30,390.69 1994.30,549.10"/><polyline points="1970.33,549.10 1994.30,549.10"/><polyline points="1970.33,649.06 1994.30,649.06"/><polyline points="1970.33,649.06 1970.33,700.04"/><polyline points="1994.30,649.06 1994.30,700.04"/><polyline points="2185.70,498.13 1994.30,498.13"/><polyline points="2209.68,474.13 1994.30,474.13"/><polyline points="2185.70,700.04 2185.70,498.13"/><polyline points="2209.68,700.04 2209.68,474.13"/><polyline points="2014.30,518.12 2151.31,518.12 2151.31,680.03 2014.30,680.03"/><polyline points="2161.70,548.39 2171.98,548.39 2171.98,652.57 2161.70,652.57"/><polyline points="2001.05,599.08 1995.94,599.08 1995.94,541.15 2001.05,541.15"/><polyline points="2001.05,599.08 1995.94,599.08 1995.94,657.02 2001.05,657.02"/><polyline points="2014.30,680.03 2151.31,518.12"/><polyline points="2151.31,680.03 2014.30,518.12"/><polyline points="1760.69,624.60 1760.69,714.57 1755.22,714.57 1755.22,624.60"/><polyline points="1839.70,714.57 1839.82,709.96 1839.70,705.37 1839.31,700.80 1838.69,696.24 1837.82,691.72 1836.72,687.27 1835.38,682.88 1833.79,678.54 1831.99,674.32 1829.95,670.20 1827.72,666.20 1825.25,662.32 1822.58,658.57 1819.70,654.98 1816.66,651.55 1813.44,648.28 1810.03,645.19 1806.46,642.29 1802.74,639.60 1798.90,637.11 1794.89,634.81 1790.78,632.75 1786.58,630.89 1782.29,629.28 1777.90,627.90 1773.46,626.76 1768.94,625.84 1764.38,625.19 1759.82,624.78 1755.22,624.61"/><polyline points="1924.18,624.60 1924.18,714.57 1929.65,714.57 1929.65,624.60"/><polyline points="1929.65,624.61 1924.94,624.72 1920.24,625.10 1915.56,625.72 1910.95,626.56 1906.37,627.67 1901.86,629.01 1897.42,630.59 1893.05,632.38 1888.80,634.42 1884.67,636.67 1880.64,639.11 1876.78,641.79 1873.03,644.65 1869.46,647.70 1866.02,650.96 1862.78,654.38 1859.74,657.95 1856.86,661.69 1854.19,665.56 1851.74,669.59 1849.49,673.72 1847.47,677.97 1845.67,682.31 1844.09,686.77 1842.74,691.28 1841.66,695.86 1840.80,700.49 1840.18,705.16 1839.82,709.86 1839.70,714.57"/><polyline points="1797.70,410.67 1721.74,410.67"/><polyline points="1721.74,410.67 1797.70,410.67 1797.70,414.67 1721.74,414.67"/><polyline points="1793.71,490.63 1793.71,414.67 1797.70,414.67 1797.70,490.63"/><polyline points="1721.74,414.67 1721.83,418.50 1722.14,422.35 1722.62,426.15 1723.30,429.95 1724.16,433.69 1725.22,437.38 1726.46,441.01 1727.88,444.60 1729.49,448.08 1731.26,451.49 1733.21,454.81 1735.32,458.02 1737.60,461.12 1740.02,464.10 1742.59,466.96 1745.30,469.68 1748.16,472.25 1751.14,474.70 1754.23,476.98 1757.45,479.09 1760.76,481.03 1764.14,482.83 1767.65,484.44 1771.22,485.87 1774.85,487.11 1778.54,488.18 1782.29,489.06 1786.08,489.73 1789.87,490.23 1793.71,490.52"/><polyline points="262.46,819.96 262.46,540.10"/><polyline points="242.47,819.96 242.47,540.10"/><polyline points="252.46,682.04 252.46,815.97"/><polyline points="248.47,682.04 248.47,815.97"/><polyline points="248.47,678.04 252.46,678.04 252.46,682.04 248.47,682.04"/><polyline points="248.47,815.97 252.46,815.97 252.46,819.96 248.47,819.96"/><polyline points="250.46,815.97 250.46,682.04"/><polyline points="256.46,544.10 256.46,678.04"/><polyline points="252.46,544.10 252.46,678.04"/><polyline points="252.46,540.10 256.46,540.10 256.46,544.10 252.46,544.10"/><polyline points="252.46,678.04 256.46,678.04 256.46,682.04 252.46,682.04"/><polyline points="254.47,678.04 254.47,544.10"/></svg>
+        <svg id="svgZones" viewBox="0 0 2400 1520"><g class="zpoly" data-zone="Z1"><polygon points="992.1,100.3 1681.8,100.3 1681.8,760.0 992.1,760.0"/><rect class="zlabel-bg" x="1298.94" y="275.23" width="76" height="40" rx="6"/><text class="zlabel" x="1336.94" y="303.23" text-anchor="middle">Z1</text></g>
+<g class="zpoly" data-zone="Z2"><polygon points="1012.1,860.0 1681.8,860.0 1681.8,1409.7 1012.1,1409.7"/><rect class="zlabel-bg" x="1308.93" y="1079.83" width="76" height="40" rx="6"/><text class="zlabel" x="1346.93" y="1107.83" text-anchor="middle">Z2</text></g>
+<g class="zpoly" data-zone="Z3"><polygon points="262.5,525.1 802.2,525.1 802.2,884.9 262.5,884.9"/><rect class="zlabel-bg" x="499.34000000000003" y="610.07" width="76" height="40" rx="6"/><text class="zlabel" x="537.34" y="638.07" text-anchor="middle">Z3</text></g>
+<g class="zpoly" data-zone="Z4"><polygon points="2086.6,750.0 2271.5,750.0 2271.5,919.9 2086.6,919.9"/><rect class="zlabel-bg" x="2138.51" y="814.97" width="76" height="40" rx="6"/><text class="zlabel" x="2176.51" y="842.97" text-anchor="middle">Z4</text></g>
+<g class="zpoly" data-zone="Z5"><polygon points="1721.7,740.0 2086.6,740.0 2086.6,919.9 2271.5,919.9 2271.5,1409.7 1721.7,1409.7"/><rect class="zlabel-bg" x="1873.65" y="1084.83" width="76" height="40" rx="6"/><text class="zlabel" x="1911.65" y="1112.83" text-anchor="middle">Z5</text></g>
+<g class="zpoly" data-zone="Z6"><polygon points="202.5,884.9 1002.1,884.9 1002.1,1354.7 202.5,1354.7"/><rect class="zlabel-bg" x="544.31" y="1109.82" width="76" height="40" rx="6"/><text class="zlabel" x="582.31" y="1137.82" text-anchor="middle">Z6</text></g>
+<g class="zpoly" data-zone="Z7"><polygon points="507.3,110.3 807.2,110.3 807.2,525.1 507.3,525.1"/><rect class="zlabel-bg" x="619.26" y="305.22" width="76" height="40" rx="6"/><text class="zlabel" x="657.26" y="333.22" text-anchor="middle">Z7</text></g></svg>
+        <svg id="svgAnnos" viewBox="0 0 2400 1520"></svg>
+        <svg id="svgSwings" viewBox="0 0 2400 1520"></svg>
+      </div>
+      <span class="plan-badge" id="planBadge">当前组合方案（点击分区切换）</span>
+
+      <!-- Curtain Mode -->
+      <div id="planCurtain">
+        <img src="decision_img/top.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill" alt="现状v3">
+        <div id="planCurtainTop">
+          <img src="decision_img/top.jpg" alt="底图">
+          <img class="patch" id="cp_Z1_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(41.338% 6.600%, 70.073% 6.600%, 70.073% 50.000%, 41.338% 50.000%);display:none" draggable="false">
+<img class="patch" id="cp_Z1_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(41.338% 6.600%, 70.073% 6.600%, 70.073% 50.000%, 41.338% 50.000%);display:none" draggable="false">
+<img class="patch" id="cp_Z1_C" src="decision_img/optC/top.jpg" alt="" style="clip-path:polygon(41.338% 6.600%, 70.073% 6.600%, 70.073% 50.000%, 41.338% 50.000%);display:none" draggable="false">
+<img class="patch" id="cp_Z2_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(42.171% 56.576%, 70.073% 56.576%, 70.073% 92.742%, 42.171% 92.742%);display:none" draggable="false">
+<img class="patch" id="cp_Z2_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(42.171% 56.576%, 70.073% 56.576%, 70.073% 92.742%, 42.171% 92.742%);display:none" draggable="false">
+<img class="patch" id="cp_Z3_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%);display:none" draggable="false">
+<img class="patch" id="cp_Z3_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%);display:none" draggable="false">
+<img class="patch" id="cp_Z4_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%);display:none" draggable="false">
+<img class="patch" id="cp_Z4_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%);display:none" draggable="false">
+<img class="patch" id="cp_Z5_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 60.521%, 94.645% 60.521%, 94.645% 92.742%, 71.739% 92.742%);display:none" draggable="false">
+<img class="patch" id="cp_Z5_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 60.521%, 94.645% 60.521%, 94.645% 92.742%, 71.739% 92.742%);display:none" draggable="false">
+<img class="patch" id="cp_Z6_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(8.437% 58.220%, 41.754% 58.220%, 41.754% 89.126%, 8.437% 89.126%);display:none" draggable="false">
+<img class="patch" id="cp_Z6_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(8.437% 58.220%, 41.754% 58.220%, 41.754% 89.126%, 8.437% 89.126%);display:none" draggable="false">
+<img class="patch" id="cp_Z7_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(21.139% 7.258%, 33.633% 7.258%, 33.633% 34.547%, 21.139% 34.547%);display:none" draggable="false">
+<img class="patch" id="cp_Z7_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(21.139% 7.258%, 33.633% 7.258%, 33.633% 34.547%, 21.139% 34.547%);display:none" draggable="false">
+        </div>
+        <span class="plan-badge">左 · 当前组合方案</span>
+        <span class="plan-badge right">右 · 现状 v3</span>
+        <div id="planCurtainLine"></div>
+        <input id="planCurtainRange" type="range" min="0" max="100" value="50" aria-label="整屋平面卷帘">
+      </div>
+
+      <!-- SBS Mode -->
+      <div id="planSbs">
+        <div class="pane"><img src="decision_img/top.jpg" alt="现状v3"><span class="plan-badge">现状 v3</span></div>
+        <div class="pane"><img src="decision_img/top.jpg" alt="底图"><img class="patch" id="sp_Z1_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(41.338% 6.600%, 70.073% 6.600%, 70.073% 50.000%, 41.338% 50.000%);display:none" draggable="false">
+<img class="patch" id="sp_Z1_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(41.338% 6.600%, 70.073% 6.600%, 70.073% 50.000%, 41.338% 50.000%);display:none" draggable="false">
+<img class="patch" id="sp_Z1_C" src="decision_img/optC/top.jpg" alt="" style="clip-path:polygon(41.338% 6.600%, 70.073% 6.600%, 70.073% 50.000%, 41.338% 50.000%);display:none" draggable="false">
+<img class="patch" id="sp_Z2_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(42.171% 56.576%, 70.073% 56.576%, 70.073% 92.742%, 42.171% 92.742%);display:none" draggable="false">
+<img class="patch" id="sp_Z2_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(42.171% 56.576%, 70.073% 56.576%, 70.073% 92.742%, 42.171% 92.742%);display:none" draggable="false">
+<img class="patch" id="sp_Z3_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%);display:none" draggable="false">
+<img class="patch" id="sp_Z3_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%);display:none" draggable="false">
+<img class="patch" id="sp_Z4_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%);display:none" draggable="false">
+<img class="patch" id="sp_Z4_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%);display:none" draggable="false">
+<img class="patch" id="sp_Z5_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 60.521%, 94.645% 60.521%, 94.645% 92.742%, 71.739% 92.742%);display:none" draggable="false">
+<img class="patch" id="sp_Z5_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 60.521%, 94.645% 60.521%, 94.645% 92.742%, 71.739% 92.742%);display:none" draggable="false">
+<img class="patch" id="sp_Z6_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(8.437% 58.220%, 41.754% 58.220%, 41.754% 89.126%, 8.437% 89.126%);display:none" draggable="false">
+<img class="patch" id="sp_Z6_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(8.437% 58.220%, 41.754% 58.220%, 41.754% 89.126%, 8.437% 89.126%);display:none" draggable="false">
+<img class="patch" id="sp_Z7_A" src="decision_img/optA/top.jpg" alt="" style="clip-path:polygon(21.139% 7.258%, 33.633% 7.258%, 33.633% 34.547%, 21.139% 34.547%);display:none" draggable="false">
+<img class="patch" id="sp_Z7_B" src="decision_img/optB/top.jpg" alt="" style="clip-path:polygon(21.139% 7.258%, 33.633% 7.258%, 33.633% 34.547%, 21.139% 34.547%);display:none" draggable="false"><span class="plan-badge right">当前组合</span></div>
+      </div>
+    </div>
+
+    <div class="flash-hint">
+      <span>提示：点击平面 <b>Z1–Z7</b> 区块直接聚焦；按 <kbd>Space</kbd> 整屋在「现状 v3」与「已选组合」间瞬切。</span>
+      <span>图上方为北 · 平行投影对齐误差 0 px</span>
+    </div>
+  </section>
+
+  <!-- RIGHT: Active Zone Switcher & 3D Render Sketch Comparison -->
+  <section class="card">
+    <div class="zone-tabs" id="zoneTabs"></div>
+
+    <div class="card-head">
+      <h2 id="zTitle">—</h2>
+      <span class="pill ok" id="zBadge">—</span>
+    </div>
+
+    <div class="opt-grid" id="optGrid"></div>
+    <div class="opt-desc" id="optDesc"></div>
+
+    <div class="sub-bar">
+      <div class="tgroup" id="camBtns"></div>
+      <div class="tgroup" id="v3dModes">
+        <button class="sm on" data-vm="sbs">并排对比</button>
+        <button class="sm" data-vm="curtain">卷帘对比</button>
+        <button class="sm" data-vm="single">单图瞬切</button>
+      </div>
+    </div>
+
+    <div class="view3d-wrap">
+      <div class="view3d-sbs" id="v3dSbs">
+        <figure id="figCur"><img id="imgSbsCur" src="" alt="现状 3D"><span class="vbadge bad" id="bSbsCur">现状 v3</span></figure>
+        <figure id="figNew"><img id="imgSbsNew" src="" alt="新方案 3D"><span class="vbadge after" id="bSbsNew">方案 A</span></figure>
+      </div>
+      <div id="v3dSingle">
+        <img id="imgSingle" src="" alt="3D 对比">
+        <span class="vbadge" id="bSingle">现状 v3</span>
+      </div>
+      <div id="v3dCurtain">
+        <img id="imgCurBase" src="" alt="现状 v3">
+        <img id="imgCurTop" src="" alt="当前方案">
+        <span class="vbadge after" style="left:7px;right:auto" id="bCurLeft">左 · 当前方案</span>
+        <span class="vbadge bad" style="right:7px;left:auto">右 · 现状 v3</span>
+        <div id="v3dCurtainLine"></div>
+        <input id="v3dCurtainRange" type="range" min="0" max="100" value="50" aria-label="3D 卷帘对比">
+      </div>
+    </div>
+
+    <table class="metrics" id="metricsTbl">
+      <thead><tr><th>核查项（位置 / 净距）</th><th style="width:42%">实测数值与状态</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="lock-row">
+      <button id="btnLock">☆ 锁定本区拍板</button>
+      <input id="zoneNote" type="text" placeholder="记录本区备注（自动保存到浏览器 localStorage）...">
+    </div>
+  </section>
+</div>
+
+<div class="kbd-bar">
+  快捷键：<kbd>←</kbd> / <kbd>→</kbd> 切换区域　｜　<kbd>0</kbd><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 切换现状/A/B/C　｜　<kbd>Space</kbd> 前后瞬切　｜　<kbd>P</kbd> 切换平面模式　｜　<kbd>V</kbd> 切换 3D 对比方式　｜　<kbd>D</kbd> 标注开关　｜　<kbd>S</kbd> 门扇视线开关
+</div>
+
+<!-- Export Modal -->
+<div class="modal" id="exportModal">
+  <div class="modal-box">
+    <div class="card-head">
+      <h2>导出位置与布局拍板清单（供下一步生成 _v4.skp）</h2>
+      <button class="sm" id="btnCloseExport">关闭</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">可直接复制下方指令发回给我，我将按您的拍板结果一次性写入正式 <code>build.py</code> 并导出 <code>_v4.skp</code>。</p>
+    <textarea id="exportText" readonly></textarea>
+    <div class="tgroup" style="margin-top:10px;justify-content:flex-end">
+      <button id="btnCopyMd" class="primary">复制 Markdown 指令</button>
+      <button id="btnDownJson">下载 JSON 配置</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="modal" id="lightbox"><img id="lbImg" src="" alt="放大预览"></div>
+
+<script>
+const DATA = {"zones": [{"id": "Z1", "short": "Z1", "title": "03 餐厅与西厨 · 06 北侧备餐间", "badge": "P0×2 · P1×1", "hasP0": true, "p0Ids": ["P0-1", "P0-2"], "labelPos": [1336.94, 295.23], "cams": [{"id": "room03", "label": "餐厅 · 水吧与冰箱转角", "cur": "decision_img/room03.jpg", "optDir": true}, {"id": "z1_pantry", "label": "备餐间 · 北向外窗", "cur": "decision_img/cur/z1_pantry.jpg", "optDir": true}], "options": [{"code": "cur", "key": "0", "name": "现状 v3", "tag": "有硬碰撞", "desc": "隐藏双冰箱左扇与水吧台东沿 x=8550 重叠 146mm 无法开门；北高柜完全封死 3m 北窗；餐桌北椅距端景台仅 660mm。", "fixes": [], "metrics": [["左冰箱门 vs 水吧台", "重叠 146 mm（卡死）", "bad"], ["备餐间北向采光窗", "高柜封死（0% 采光）", "bad"], ["餐椅背→北端景台", "660 mm（退椅仅 360）", "warn"], ["水吧→岛台/桌净距", "1000 mm", "ok"], ["餐桌/岛台→餐边柜", "1080 mm", "ok"]], "annos": [{"kind": "col", "x": 8550, "t": 2970, "text": "冰箱门撞水吧 -146mm", "sx": 1057.08, "sy": 407.18}, {"kind": "col", "x": 9850, "t": 300, "text": "高柜封死北窗", "sx": 1187.02, "sy": 140.31}, {"kind": "dim", "x1": 11550, "t1": 3320, "x2": 11550, "t2": 3980, "text": "660mm 偏紧", "tone": "warn", "sx1": 1356.91, "sy1": 442.15, "sx2": 1356.91, "sy2": 508.12}], "swings": [{"kind": "arc", "cx": 8404, "ct": 2970, "r": 717, "a0": 0, "a1": 90, "tone": "bad", "label": "左门撞水吧", "scx": 1042.49, "scy": 407.18, "sr": 71.7}]}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "保留岛台+释放北窗", "desc": "冰箱东移至 x=8650..9950（西留 100mm 封板避让水吧台，左门可开 >110°）；口袋门调至 x=9950..10750；北窗下改 850mm 矮台彻底释放采光；岛台 1400×1000 + 6 人桌 2000×950 整体南移 325mm，端景台收薄至 150mm。", "fixes": ["P0-1", "P0-2"], "metrics": [["左冰箱门 vs 水吧台", "净避让 100 mm（>110°）", "good"], ["备餐间北向采光窗", "完全释放（z>850 全通透）", "good"], ["餐椅背→北搁板", "1170 mm（畅通）", "good"], ["水吧→岛台净距", "1100 mm", "good"], ["餐桌→餐边柜净距", "1130 mm", "good"]], "annos": [{"kind": "ok", "x": 8650, "t": 2970, "text": "封板避让 100mm", "sx": 1067.06, "sy": 407.18}, {"kind": "ok", "x": 9850, "t": 300, "text": "北窗释放 · 850 矮台", "sx": 1187.02, "sy": 140.31}, {"kind": "dim", "x1": 11470, "t1": 3172, "x2": 11470, "t2": 4342, "text": "1170mm", "tone": "good", "sx1": 1348.92, "sy1": 427.36, "sx2": 1348.92, "sy2": 544.31}], "swings": [{"kind": "arc", "cx": 8654, "ct": 2970, "r": 642, "a0": 0, "a1": 90, "tone": "good", "label": "左门>110°", "scx": 1067.47, "scy": 407.18, "sr": 64.2}]}, {"code": "B", "key": "2", "name": "方案 B", "tag": "取消岛台 · 8人大长桌", "desc": "冰箱/口袋门/释放北窗同方案 A；取消独立岛台，居中布置 3200×1080 一体式 8 人长餐桌（x=9750..12950），最大化大横厅纵深气场与多人通行净宽。", "fixes": ["P0-1", "P0-2"], "metrics": [["左冰箱门 vs 水吧台", "净避让 100 mm（>110°）", "good"], ["备餐间北向采光窗", "完全释放（z>850 全通透）", "good"], ["餐椅背→北搁板", "1150 mm（畅通）", "good"], ["水吧→大长桌净距", "1200 mm（极宽裕）", "good"], ["餐桌→餐边柜净距", "1230 mm（极宽裕）", "good"]], "annos": [{"kind": "ok", "x": 8650, "t": 2970, "text": "封板避让 100mm", "sx": 1067.06, "sy": 407.18}, {"kind": "ok", "x": 9850, "t": 300, "text": "北窗释放 · 850 矮台", "sx": 1187.02, "sy": 140.31}, {"kind": "dim", "x1": 9750, "t1": 5200, "x2": 12950, "t2": 5200, "text": "3200×1080 长桌", "tone": "good", "sx1": 1177.01, "sy1": 630.07, "sx2": 1496.86, "sy2": 630.07}], "swings": [{"kind": "arc", "cx": 8654, "ct": 2970, "r": 642, "a0": 0, "a1": 90, "tone": "good", "label": "左门>110°", "scx": 1067.47, "scy": 407.18, "sr": 64.2}]}, {"code": "C", "key": "3", "name": "方案 C", "tag": "1400大冰箱+紧凑岛台", "desc": "保留 1400mm 宽大双冰箱（x=8650..10050），口袋门净宽微收至 760mm；北窗下完全留空无柜；配紧凑圆角岛台 1500×950 + 1850×950 6 人餐桌。", "fixes": ["P0-1", "P0-2"], "metrics": [["左冰箱门 vs 水吧台", "净避让 100 mm（1400 大机）", "good"], ["备餐间北向采光窗", "落地全留空（z>450）", "good"], ["口袋门净宽", "760 mm（略紧凑）", "warn"], ["水吧→岛台净距", "1100 mm", "good"], ["餐桌→餐边柜净距", "1180 mm", "good"]], "annos": [{"kind": "ok", "x": 8650, "t": 2970, "text": "1400 大冰箱避让", "sx": 1067.06, "sy": 407.18}, {"kind": "ok", "x": 9850, "t": 300, "text": "北窗全空无柜", "sx": 1187.02, "sy": 140.31}, {"kind": "dim", "x1": 10050, "t1": 2960, "x2": 10810, "t2": 2960, "text": "门 760", "tone": "warn", "sx1": 1207.01, "sy1": 406.17, "sx2": 1282.97, "sy2": 406.17}], "swings": [{"kind": "arc", "cx": 8654, "ct": 2970, "r": 692, "a0": 0, "a1": 90, "tone": "good", "label": "大冰箱门", "scx": 1067.47, "scy": 407.18, "sr": 69.2}]}]}, {"id": "Z2", "short": "Z2", "title": "02 客厅 · 沙发与钢琴通道", "badge": "P1 动线", "hasP0": false, "p0Ids": [], "labelPos": [1346.93, 1099.83], "cams": [{"id": "z2_piano", "label": "钢琴凳与沙发背通道", "cur": "decision_img/cur/z2_piano.jpg", "optDir": true}, {"id": "room02", "label": "客厅全景与主墙", "cur": "decision_img/room02.jpg", "optDir": true}], "options": [{"code": "cur", "key": "0", "name": "现状 v3", "tag": "通道卡死", "desc": "钢琴凳东沿 x=9245 到弧形沙发背 x=9460 仅余 215mm，弹琴无法退凳；同时沙发距三角茶几高达 1050mm，伸手取物过远。", "fixes": [], "metrics": [["钢琴凳→沙发背", "215 mm（无法落座）", "bad"], ["沙发前沿→茶几", "1050 mm（取物过远）", "warn"], ["沙发前沿→东地柜", "3802 mm", "ok"]], "annos": [{"kind": "dim", "x1": 9245, "t1": 10200, "x2": 9460, "t2": 10200, "text": "215mm!", "tone": "bad", "sx1": 1126.54, "sy1": 1129.82, "sx2": 1148.02, "sy2": 1129.82}, {"kind": "dim", "x1": 10440, "t1": 10300, "x2": 11490, "t2": 10300, "text": "1050mm 偏远", "tone": "warn", "sx1": 1245.98, "sy1": 1139.82, "sx2": 1350.94, "sy2": 1139.82}], "swings": []}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "沙发东移 +500mm", "desc": "5 模块弧形沙发整体东移 +500mm（茶几 +120mm，东侧双单椅 +150mm），一举解决钢琴凳压迫与茶几过远两个痛点，观影视距仍留 3300mm 黄金区间。", "fixes": [], "metrics": [["钢琴凳→沙发背", "715 mm（从容落座）", "good"], ["沙发前沿→茶几", "670 mm（舒适易取）", "good"], ["沙发前沿→东地柜", "3302 mm（黄金视距）", "good"]], "annos": [{"kind": "dim", "x1": 9245, "t1": 10200, "x2": 9960, "t2": 10200, "text": "715mm", "tone": "good", "sx1": 1126.54, "sy1": 1129.82, "sx2": 1198.01, "sy2": 1129.82}, {"kind": "dim", "x1": 10940, "t1": 10300, "x2": 11610, "t2": 10300, "text": "670mm", "tone": "good", "sx1": 1295.95, "sy1": 1139.82, "sx2": 1362.91, "sy2": 1139.82}], "swings": []}, {"code": "B", "key": "2", "name": "方案 B", "tag": "沙发+350 / 茶几-250", "desc": "弧形沙发保守东移 +350mm，同时将三角茶几西移 -250mm 贴近沙发，保留东侧更大开敞活动区。", "fixes": [], "metrics": [["钢琴凳→沙发背", "565 mm（勉强通行）", "warn"], ["沙发前沿→茶几", "450 mm（紧凑顺手）", "good"], ["沙发前沿→东地柜", "3452 mm（宽裕）", "good"]], "annos": [{"kind": "dim", "x1": 9245, "t1": 10200, "x2": 9810, "t2": 10200, "text": "565mm", "tone": "warn", "sx1": 1126.54, "sy1": 1129.82, "sx2": 1183.01, "sy2": 1129.82}, {"kind": "dim", "x1": 10790, "t1": 10300, "x2": 11240, "t2": 10300, "text": "450mm", "tone": "good", "sx1": 1280.95, "sy1": 1139.82, "sx2": 1325.93, "sy2": 1139.82}], "swings": []}]}, {"id": "Z3", "short": "Z3", "title": "08 主衣帽间 · 中岛与梳妆台", "badge": "P0×1 · P1×1", "hasP0": true, "p0Ids": ["P0-5a"], "labelPos": [537.34, 630.07], "cams": [{"id": "room17", "label": "梳妆台与中岛间距", "cur": "decision_img/room17.jpg", "optDir": true}, {"id": "room08", "label": "主衣帽间全景", "cur": "decision_img/room08.jpg", "optDir": true}], "options": [{"code": "cur", "key": "0", "name": "现状 v3", "tag": "转角撞门+梳妆堵死", "desc": "东南阴角 (5400,7150) 平开门 0mm 贴角相撞；中岛南沿距梳妆台仅 790mm，圆凳后仅余 360mm 无法舒适落座。", "fixes": [], "metrics": [["东南阴角柜门", "0 mm 贴角（撞拉手）", "bad"], ["中岛南→梳妆台", "790 mm（凳后 360）", "bad"], ["中岛北→北衣柜", "830 mm（开门余 456）", "warn"]], "annos": [{"kind": "col", "x": 5400, "t": 7150, "text": "阴角 0mm 撞门", "sx": 742.22, "sy": 824.96}, {"kind": "dim", "x1": 2680, "t1": 6360, "x2": 2680, "t2": 7150, "text": "790mm!", "tone": "bad", "sx1": 470.35, "sy1": 746.0, "sx2": 470.35, "sy2": 824.96}], "swings": [{"kind": "arc", "cx": 5400, "ct": 7150, "r": 360, "a0": 180, "a1": 270, "tone": "bad", "label": "互撞", "scx": 742.22, "scy": 824.96, "sr": 36.0}]}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "中岛东移减深+阴角封板", "desc": "北柜深调为标准 600mm；东南阴角补 60mm L 封板彻底防撞；中岛缩至 1550×580 并东移至 x=3050..4600，完全让开南墙梳妆台。", "fixes": ["P0-5a"], "metrics": [["东南阴角柜门", "60 mm 封板（零碰撞）", "good"], ["梳妆台前方净空", "> 1300 mm（自由坐姿）", "good"], ["中岛北/南通道", "800 / 970 mm", "good"]], "annos": [{"kind": "ok", "x": 5340, "t": 7090, "text": "60mm L封板", "sx": 736.22, "sy": 818.98}, {"kind": "dim", "x1": 2680, "t1": 4800, "x2": 2680, "t2": 7150, "text": "梳妆自由区 >1300", "tone": "good", "sx1": 470.35, "sy1": 590.08, "sx2": 470.35, "sy2": 824.96}], "swings": []}, {"code": "B", "key": "2", "name": "方案 B", "tag": "大中岛 · 梳妆移主卧", "desc": "保留 2100×600 大中岛并补齐 60mm 阴角封板；取消衣帽间梳妆台改做整排衣柜（可搭配主卧 Z6 方案 B 西窗自然光梳妆台）。", "fixes": ["P0-5a"], "metrics": [["东南阴角柜门", "60 mm 封板（零碰撞）", "good"], ["中岛北/南通道", "880 / 870 mm（双侧对称）", "good"], ["衣柜储物量", "+1000 mm 通顶柜", "good"]], "annos": [{"kind": "ok", "x": 5340, "t": 7090, "text": "60mm L封板", "sx": 736.22, "sy": 818.98}, {"kind": "dim", "x1": 2250, "t1": 5980, "x2": 4350, "t2": 5980, "text": "大中岛 2100×600", "tone": "good", "sx1": 427.37, "sy1": 708.03, "sx2": 637.27, "sy2": 708.03}], "swings": []}]}, {"id": "Z4", "short": "Z4", "title": "13 洗衣家政间 · 设备重组", "badge": "P0×1 硬碰撞", "hasP0": true, "p0Ids": ["P0-3"], "labelPos": [2176.51, 834.97], "cams": [{"id": "room13", "label": "洗衣间内部视角", "cur": "decision_img/room13.jpg", "optDir": true}], "options": [{"code": "cur", "key": "0", "name": "现状 v3", "tag": "三处硬碰撞", "desc": "烘干机与东水槽转角重叠 150mm 门打不开；西洗衣机伸入洞口 50mm；滚筒前至北浅柜仅余 800mm 无法下蹲取衣。", "fixes": [], "metrics": [["烘干机 vs 东水槽", "重叠 150 mm（卡死）", "bad"], ["洗衣机 vs 西门洞", "侵入洞口 50 mm", "bad"], ["洗烘前操作净深", "800 mm（局促）", "warn"]], "annos": [{"kind": "col", "x": 20200, "t": 7450, "text": "重叠 150mm", "sx": 2221.49, "sy": 854.95}, {"kind": "col", "x": 18950, "t": 7450, "text": "侵门洞 50mm", "sx": 2096.57, "sy": 854.95}], "swings": []}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "洗烘叠放塔+南搓洗盆", "desc": "东南角做 650×650×1750 洗烘叠放塔（朝北开），南西段接 950×550 手工搓洗盆（距西门洞零侵入），北墙留 200mm 浅柜，操作净深拓至 850–950mm。", "fixes": ["P0-3"], "metrics": [["设备转角干涉", "0 mm（彻底消除）", "good"], ["西门洞净让", "完全避让（t=7500）", "good"], ["台盆前操作净深", "850 mm（舒适下蹲）", "good"]], "annos": [{"kind": "ok", "x": 20335, "t": 7725, "text": "叠放塔", "sx": 2235.0, "sy": 882.44}, {"kind": "dim", "x1": 19535, "t1": 6650, "x2": 19535, "t2": 7500, "text": "净深 850", "tone": "good", "sx1": 2155.03, "sy1": 774.99, "sx2": 2155.03, "sy2": 859.96}], "swings": []}, {"code": "B", "key": "2", "name": "方案 B", "tag": "并排洗烘+东北小盆", "desc": "保留南墙并排洗烘但东移避开西门洞（x=19100..20400），北墙改设 900×480 小台盆，但中间仅余 520mm 站位。", "fixes": ["P0-3"], "metrics": [["设备转角干涉", "0 mm（已消除）", "good"], ["西门洞净让", "退让 150 mm", "good"], ["洗烘↔北台盆净距", "520 mm（偏紧）", "warn"]], "annos": [{"kind": "dim", "x1": 20050, "t1": 6930, "x2": 20050, "t2": 7450, "text": "520mm 偏紧", "tone": "warn", "sx1": 2206.51, "sy1": 802.99, "sx2": 2206.51, "sy2": 854.95}], "swings": []}]}, {"id": "Z5", "short": "Z5", "title": "01 门厅 · 11 东卧 · 12 套内衣帽", "badge": "P0×2 · 隐私", "hasP0": true, "p0Ids": ["P0-4", "P0-5b"], "labelPos": [1911.65, 1104.83], "cams": [{"id": "room01", "label": "门厅入户视线与端景", "cur": "decision_img/room01.jpg", "optDir": true}, {"id": "room11", "label": "东卧北衣柜与床头", "cur": "decision_img/room11.jpg", "optDir": true}], "options": [{"code": "cur", "key": "0", "name": "现状 v3", "tag": "撞柜门+直视卫浴", "desc": "入户直视东卧套卫坐便与台盆；端景壁龛偏心 42.5mm；东卧北衣柜平开门开启撞床头柜 335mm；东卧套内衣帽间转角 0mm 贴角。", "fixes": [], "metrics": [["入户→东卧套卫视线", "无遮挡直视马桶台盆", "bad"], ["门厅端景中轴偏差", "偏东 42.5 mm", "warn"], ["东卧北柜门 vs 床头柜", "撞入 335 mm", "bad"], ["东卧套内衣帽转角", "0 mm 贴角互撞", "bad"]], "annos": [{"kind": "col", "x": 15520, "t": 9200, "text": "撞床头柜 -335mm", "sx": 1753.73, "sy": 1029.86}, {"kind": "col", "x": 20050, "t": 8750, "text": "转角 0mm 互撞", "sx": 2206.51, "sy": 984.88}], "swings": [{"kind": "sight", "x1": 16407, "t1": 5600, "x2": 19550, "t2": 10600, "text": "入户直视卫浴", "sx1": 1842.38, "sy1": 670.05, "sx2": 2156.52, "sy2": 1169.79}, {"kind": "arc", "cx": 15220, "ct": 8900, "r": 625, "a0": 0, "a1": 90, "tone": "bad", "label": "撞柜", "scx": 1723.75, "scy": 999.89, "sr": 62.5}]}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "隐形门+柜门避让床头", "desc": "东卧套间入口加隐形平开门、套卫补门扇；门厅端景对齐入户中轴 x=16407.5 且两侧柜底悬空 180mm 藏鞋灯带；东卧北衣柜最西跨改下段开放格+上段 z>560 柜门；套内衣帽补 60mm L 封板；移除多余 SW 方墩。", "fixes": ["P0-4", "P0-5b"], "metrics": [["入户→东卧套卫视线", "隐形门全遮蔽", "good"], ["门厅端景中轴偏差", "0.0 mm（严丝对齐）", "good"], ["东卧北柜门 vs 床头柜", "下格开放（零碰撞）", "good"], ["东卧套内衣帽转角", "60 mm 封板（零碰撞）", "good"]], "annos": [{"kind": "ok", "x": 16407.5, "t": 7870, "text": "中轴对齐 0mm", "sx": 1842.43, "sy": 896.94}, {"kind": "ok", "x": 15520, "t": 8900, "text": "z>560 悬空避让", "sx": 1753.73, "sy": 999.89}, {"kind": "ok", "x": 19990, "t": 8810, "text": "60mm L封板", "sx": 2200.51, "sy": 990.89}], "swings": [{"kind": "block", "x": 18300, "t": 7700, "text": "隐形门阻断视线", "sx": 2031.6, "sy": 879.94}]}, {"code": "B", "key": "2", "name": "方案 B", "tag": "北衣柜改3扇极窄移门", "desc": "门厅隐私隐形门、中轴对齐、180mm 悬空藏鞋槽与套内封板同方案 A；东卧北衣柜整体升级为 3 扇通顶平推拉移门，0mm 外开半径。", "fixes": ["P0-4", "P0-5b"], "metrics": [["入户→东卧套卫视线", "隐形门全遮蔽", "good"], ["门厅端景中轴偏差", "0.0 mm（严丝对齐）", "good"], ["东卧北柜门开启半径", "0 mm（推拉零干涉）", "good"], ["东卧套内衣帽转角", "60 mm 封板（零碰撞）", "good"]], "annos": [{"kind": "ok", "x": 16480, "t": 8890, "text": "3扇移门 0mm外开", "sx": 1849.68, "sy": 998.88}, {"kind": "ok", "x": 19990, "t": 8810, "text": "60mm L封板", "sx": 2200.51, "sy": 990.89}], "swings": [{"kind": "block", "x": 18300, "t": 7700, "text": "隐形门阻断视线", "sx": 2031.6, "sy": 879.94}]}]}, {"id": "Z6", "short": "Z6", "title": "07 主卧 · 04 独立电竞工作室", "badge": "P0×1 · 细节", "hasP0": true, "p0Ids": ["P0-6"], "labelPos": [582.31, 1129.82], "cams": [{"id": "room07", "label": "主卧床头与弧窗", "cur": "decision_img/room07.jpg", "optDir": true}, {"id": "room04", "label": "电竞工作室三联屏", "cur": "decision_img/room04.jpg", "optDir": true}], "options": [{"code": "cur", "key": "0", "name": "现状 v3", "tag": "床缝+副屏悬空", "desc": "主卧床头距东护墙板留缝 96mm；豆形沙发距弧窗仅 125mm 不够双轨窗帘；主卧通衣帽间 1450mm 敞开无门；电竞室两侧副屏悬空且 2.6m 桌面跨度无支撑。", "fixes": [], "metrics": [["主卧床头→护墙板", "留缝 96 mm（浮空掉枕）", "warn"], ["弧窗豆沙发净退距", "125 mm（窗帘受阻）", "warn"], ["电竞副屏支架/中撑", "悬空无臂 · 跨度 2600", "bad"], ["主卧↔衣帽间门洞", "全敞开 1450 mm", "ok"]], "annos": [{"kind": "col", "x": 4328, "t": 9850, "text": "床头缝 96mm", "sx": 635.09, "sy": 1094.84}, {"kind": "col", "x": 4810, "t": 10050, "text": "副屏悬空无中撑", "sx": 683.26, "sy": 1114.83}], "swings": []}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "贴墙+口袋移门+悬臂", "desc": "主卧床体东移 +96mm 严丝贴墙；豆形沙发内收退窗至 215mm（满足弧形双轨电动帘）；衣帽间门洞补极窄玻璃口袋移门；电竞室补双显示器悬臂与桌下暗藏钢架中撑。", "fixes": ["P0-6"], "metrics": [["主卧床头→护墙板", "0 mm（严丝贴墙）", "good"], ["弧窗豆沙发净退距", "215 mm（双轨帘充裕）", "good"], ["电竞副屏支架/中撑", "已补双臂+钢架中撑", "good"], ["主卧↔衣帽间门洞", "暗藏口袋移门（隔音）", "good"]], "annos": [{"kind": "ok", "x": 4376, "t": 9850, "text": "床头 0mm 贴墙", "sx": 639.86, "sy": 1094.84}, {"kind": "ok", "x": 1375, "t": 7825, "text": "口袋移门", "sx": 339.91, "sy": 892.44}, {"kind": "ok", "x": 4780, "t": 10050, "text": "悬臂+中撑", "sx": 680.26, "sy": 1114.83}], "swings": []}, {"code": "B", "key": "2", "name": "方案 B", "tag": "西窗自然光梳妆台", "desc": "床头贴墙、弧窗退距 215mm、电竞悬臂与中撑同方案 A；主卧通衣帽间保持 1450mm 敞开；西窗矮柜升级为自然光梳妆台（配套主衣帽间 Z3 方案 B）。", "fixes": ["P0-6"], "metrics": [["主卧床头→护墙板", "0 mm（严丝贴墙）", "good"], ["弧窗豆沙发净退距", "215 mm（双轨帘充裕）", "good"], ["电竞副屏支架/中撑", "已补双臂+钢架中撑", "good"], ["主卧西窗功能", "1800×520 自然光梳妆台", "good"]], "annos": [{"kind": "ok", "x": 4376, "t": 9850, "text": "床头 0mm 贴墙", "sx": 639.86, "sy": 1094.84}, {"kind": "ok", "x": 550, "t": 9820, "text": "自然光梳妆台", "sx": 257.47, "sy": 1091.83}], "swings": []}]}, {"id": "Z7", "short": "Z7", "title": "10 北侧休闲起居室 · 书桌与沙发", "badge": "P1 动线", "hasP0": false, "p0Ids": [], "labelPos": [657.26, 325.22], "cams": [{"id": "room10", "label": "北休闲室全景", "cur": "decision_img/room10.jpg", "optDir": true}], "options": [{"code": "cur", "key": "0", "name": "现状 v3", "tag": "退椅偏窄", "desc": "书桌北端距北沙发仅 470mm，腿脚走道局促；椅背距西矮柜仅约 415mm，不便从容拉椅入座。", "fixes": [], "metrics": [["书桌北端→北沙发", "470 mm（走道偏窄）", "warn"], ["椅背→西矮柜净距", "~415 mm（退椅不足）", "warn"]], "annos": [{"kind": "dim", "x1": 4670, "t1": 1050, "x2": 4670, "t2": 1520, "text": "470mm", "tone": "warn", "sx1": 669.26, "sy1": 215.26, "sx2": 669.26, "sy2": 262.25}], "swings": []}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "异形桌东南移", "desc": "保留原微梯形书桌气质，整体向东南平移 (+280, +300)mm，同时兼顾沙发前休闲留白与西侧退椅空间。", "fixes": [], "metrics": [["书桌北端→北沙发", "770 mm（舒展通行）", "good"], ["椅背→西矮柜净距", "~675 mm（从容落座）", "good"]], "annos": [{"kind": "dim", "x1": 4950, "t1": 1050, "x2": 4950, "t2": 1820, "text": "770mm", "tone": "good", "sx1": 697.25, "sy1": 215.26, "sx2": 697.25, "sy2": 292.24}], "swings": []}, {"code": "B", "key": "2", "name": "方案 B", "tag": "靠东墙直桌+圆茶几", "desc": "将书桌贴东墙摆放（1650×620），在北沙发前释放完整会客圆毯与 Ø750 圆大理石茶几，背后净空达 1620mm。", "fixes": [], "metrics": [["沙发前会客区", "完整圆毯+Ø750 圆几", "good"], ["椅背→西矮柜净距", "1375 mm（极宽裕）", "good"]], "annos": [{"kind": "dim", "x1": 3500, "t1": 2175, "x2": 4875, "t2": 2175, "text": "宽裕 >1370", "tone": "good", "sx1": 552.31, "sy1": 327.71, "sx2": 689.76, "sy2": 327.71}], "swings": []}]}], "geom": {"Z1": {"clip": "polygon(41.338% 6.600%, 70.073% 6.600%, 70.073% 50.000%, 41.338% 50.000%)", "svg_pts": "992.1,100.3 1681.8,100.3 1681.8,760.0 992.1,760.0", "cx_svg": 1336.9, "cy_svg": 430.2, "zoom": {"cu": 55.71, "cv": 28.3, "scale": 1.946}}, "Z2": {"clip": "polygon(42.171% 56.576%, 70.073% 56.576%, 70.073% 92.742%, 42.171% 92.742%)", "svg_pts": "1012.1,860.0 1681.8,860.0 1681.8,1409.7 1012.1,1409.7", "cx_svg": 1346.9, "cy_svg": 1134.8, "zoom": {"cu": 56.12, "cv": 74.66, "scale": 2.264}}, "Z3": {"clip": "polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%)", "svg_pts": "262.5,525.1 802.2,525.1 802.2,884.9 262.5,884.9", "cx_svg": 532.3, "cy_svg": 705.0, "zoom": {"cu": 22.18, "cv": 46.38, "scale": 3.1}}, "Z4": {"clip": "polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%)", "svg_pts": "2086.6,750.0 2271.5,750.0 2271.5,919.9 2086.6,919.9", "cx_svg": 2179.0, "cy_svg": 835.0, "zoom": {"cu": 90.79, "cv": 54.93, "scale": 3.1}}, "Z5": {"clip": "polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 60.521%, 94.645% 60.521%, 94.645% 92.742%, 71.739% 92.742%)", "svg_pts": "1721.7,740.0 2086.6,740.0 2086.6,919.9 2271.5,919.9 2271.5,1409.7 1721.7,1409.7", "cx_svg": 1996.6, "cy_svg": 1074.8, "zoom": {"cu": 83.19, "cv": 70.71, "scale": 1.921}}, "Z6": {"clip": "polygon(8.437% 58.220%, 41.754% 58.220%, 41.754% 89.126%, 8.437% 89.126%)", "svg_pts": "202.5,884.9 1002.1,884.9 1002.1,1354.7 202.5,1354.7", "cx_svg": 602.3, "cy_svg": 1119.8, "zoom": {"cu": 25.1, "cv": 73.67, "scale": 2.42}}, "Z7": {"clip": "polygon(21.139% 7.258%, 33.633% 7.258%, 33.633% 34.547%, 21.139% 34.547%)", "svg_pts": "507.3,110.3 807.2,110.3 807.2,525.1 507.3,525.1", "cx_svg": 657.3, "cy_svg": 317.7, "zoom": {"cu": 27.39, "cv": 20.9, "scale": 2.834}}}, "allP0": ["P0-1", "P0-2", "P0-3", "P0-4", "P0-5a", "P0-5b", "P0-6"]};
+const ZONES = DATA.zones;
+const GEOM = DATA.geom;
+const STORAGE_KEY = 'anlan275_plan2_layout_decisions_v1';
+
+const state = {
+  activeZone: 'Z1',
+  choices: {},   // zid -> 'cur' | 'A' | 'B' | 'C'
+  locked: {},    // zid -> bool
+  notes: {},     // zid -> string
+  camIdx: {},    // zid -> int
+  planMode: 'composite', // composite | curtain | sbs | cad
+  v3dMode: 'sbs',        // sbs | curtain | single
+  flashCur: false,
+  showAnnos: true,
+  showSwings: true,
+  showDwg: false,
+  zoomed: false,
+};
+
+ZONES.forEach(z => {
+  state.choices[z.id] = 'A'; // start on recommended A so user sees rich Before vs After right away
+  state.locked[z.id] = false;
+  state.notes[z.id] = '';
+  state.camIdx[z.id] = 0;
+});
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  if (saved && saved.choices) {
+    Object.assign(state.choices, saved.choices);
+    Object.assign(state.locked, saved.locked || {});
+    Object.assign(state.notes, saved.notes || {});
+  }
+} catch (_) {}
+
+const saveState = () => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      choices: state.choices, locked: state.locked, notes: state.notes
+    }));
+  } catch (_) {}
+};
+
+const $ = id => document.getElementById(id);
+const curZone = () => ZONES.find(z => z.id === state.activeZone);
+const curOptObj = (z, code) => z.options.find(o => o.code === code) || z.options[0];
+
+function imgPathFor(cam, code) {
+  if (code === 'cur') return cam.cur;
+  return `decision_img/opt${code}/${cam.id}.jpg`;
+}
+
+function updateStats() {
+  const lockedCnt = ZONES.filter(z => state.locked[z.id]).length;
+  const fixedSet = new Set();
+  ZONES.forEach(z => {
+    const o = curOptObj(z, state.choices[z.id]);
+    (o.fixes || []).forEach(id => fixedSet.add(id));
+  });
+  $('statLocked').innerHTML = `已拍板 <b>${lockedCnt}</b>/7 区`;
+  const p0El = $('statP0');
+  p0El.innerHTML = `P0 碰撞已消除 <b>${fixedSet.size}</b>/${DATA.allP0.length} 项`;
+  p0El.classList.toggle('clean', fixedSet.size === DATA.allP0.length);
+}
+
+function renderPlanPatches() {
+  // Main interactive composite patches
+  ZONES.forEach(z => {
+    const chosen = state.choices[z.id];
+    ['A', 'B', 'C'].forEach(code => {
+      const el = $(`patch_${z.id}_${code}`);
+      if (el) el.style.display = (!state.flashCur && chosen === code) ? 'block' : 'none';
+      const cp = $(`cp_${z.id}_${code}`);
+      if (cp) cp.style.display = (chosen === code) ? 'block' : 'none';
+      const sp = $(`sp_${z.id}_${code}`);
+      if (sp) sp.style.display = (chosen === code) ? 'block' : 'none';
+    });
+  });
+
+  // Plan mode visibility
+  const pm = state.planMode;
+  $('planCurtain').style.display = pm === 'curtain' ? 'block' : 'none';
+  $('planSbs').style.display = pm === 'sbs' ? 'grid' : 'none';
+  $('planBase').style.opacity = pm === 'cad' ? 0.16 : 1;
+  document.querySelectorAll('#planInner .patch').forEach(el => {
+    el.style.opacity = pm === 'cad' ? 0.16 : 1;
+  });
+  $('svgDwg').style.display = (state.showDwg || pm === 'cad') ? 'block' : 'none';
+  $('planBadge').style.display = (pm === 'composite' || pm === 'cad') ? 'block' : 'none';
+  $('planBadge').textContent = state.flashCur
+    ? '⇄ 瞬切预览：现状 v3 全图'
+    : (pm === 'cad' ? '纯 CAD 标注与碰撞模式' : '当前组合方案（点击分区切换）');
+  $('planBadge').classList.toggle('right', !state.flashCur && pm !== 'cad');
+  $('btnGlobalFlip').textContent = state.flashCur ? '⇄ 切回新方案 (Space)' : '⇄ 前后瞬切 (Space)';
+
+  // Zone highlight classes
+  document.querySelectorAll('#svgZones .zpoly').forEach(g => {
+    const zid = g.dataset.zone;
+    g.classList.toggle('active', zid === state.activeZone);
+    g.classList.toggle('locked', !!state.locked[zid]);
+  });
+
+  // Annotations & door swings
+  const annParts = [];
+  const swParts = [];
+  const activeColor = { bad: '#c23b32', warn: '#c5841d', good: '#1e7853', ok: '#5d412f' };
+
+  ZONES.forEach(z => {
+    const isAct = z.id === state.activeZone;
+    const code = state.flashCur ? 'cur' : state.choices[z.id];
+    const opt = curOptObj(z, code);
+    const op = isAct ? 1 : (pm === 'cad' ? 0.85 : 0.42);
+    if (state.showAnnos) {
+      (opt.annos || []).forEach(a => {
+        if (a.kind === 'dim') {
+          const c = activeColor[a.tone] || '#2a2622';
+          const mx = (a.sx1 + a.sx2) / 2, my = (a.sy1 + a.sy2) / 2;
+          annParts.push(`<g opacity="${op}">
+            <line x1="${a.sx1}" y1="${a.sy1}" x2="${a.sx2}" y2="${a.sy2}" stroke="${c}" stroke-width="5"/>
+            <circle cx="${a.sx1}" cy="${a.sy1}" r="7" fill="${c}"/>
+            <circle cx="${a.sx2}" cy="${a.sy2}" r="7" fill="${c}"/>
+            <rect x="${mx - 62}" y="${my - 28}" width="124" height="28" rx="4" fill="#ffffffeb" stroke="${c}" stroke-width="2"/>
+            <text x="${mx}" y="${my - 8}" text-anchor="middle" fill="${c}" class="anno-tag">${a.text}</text>
+          </g>`);
+        } else {
+          const c = a.kind === 'col' ? '#c23b32' : '#1e7853';
+          annParts.push(`<g opacity="${op}">
+            <circle cx="${a.sx}" cy="${a.sy}" r="${isAct ? 18 : 13}" fill="${c}33" stroke="${c}" stroke-width="4"/>
+            <circle cx="${a.sx}" cy="${a.sy}" r="6" fill="${c}"/>
+            <rect x="${a.sx + 14}" y="${a.sy - 20}" width="${Math.max(108, a.text.length * 16 + 18)}" height="28" rx="4" fill="${c}ee"/>
+            <text x="${a.sx + 23}" y="${a.sy + 1}" fill="#fff" style="font:bold 18px 'Microsoft YaHei',sans-serif">${a.text}</text>
+          </g>`);
+        }
+      });
+    }
+    if (state.showSwings) {
+      (opt.swings || []).forEach(s => {
+        if (s.kind === 'arc') {
+          const c = activeColor[s.tone] || '#c23b32';
+          const r = s.sr;
+          const x0 = s.scx + r * Math.cos(s.a0 * Math.PI / 180);
+          const y0 = s.scy + r * Math.sin(s.a0 * Math.PI / 180);
+          const x1 = s.scx + r * Math.cos(s.a1 * Math.PI / 180);
+          const y1 = s.scy + r * Math.sin(s.a1 * Math.PI / 180);
+          swParts.push(`<g opacity="${op}">
+            <path d="M ${s.scx} ${s.scy} L ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1} Z" fill="${c}28" stroke="${c}" stroke-width="3.5" stroke-dasharray="9 6"/>
+          </g>`);
+        } else if (s.kind === 'sight') {
+          swParts.push(`<g opacity="${op}">
+            <line x1="${s.sx1}" y1="${s.sy1}" x2="${s.sx2}" y2="${s.sy2}" stroke="#c23b32" stroke-width="5" stroke-dasharray="14 8"/>
+            <circle cx="${s.sx2}" cy="${s.sy2}" r="12" fill="#c23b32"/>
+          </g>`);
+        } else if (s.kind === 'block') {
+          swParts.push(`<g opacity="${op}">
+            <rect x="${s.sx - 56}" y="${s.sy - 14}" width="112" height="28" rx="4" fill="#1e7853"/>
+            <text x="${s.sx}" y="${s.sy + 6}" text-anchor="middle" fill="#fff" style="font:bold 16px 'Microsoft YaHei'">${s.text}</text>
+          </g>`);
+        }
+      });
+    }
+  });
+  $('svgAnnos').innerHTML = annParts.join('');
+  $('svgSwings').innerHTML = swParts.join('');
+
+  // Zoom transform
+  const inner = $('planInner');
+  if (state.zoomed && (pm === 'composite' || pm === 'cad')) {
+    const g = GEOM[state.activeZone].zoom;
+    const tx = 50 - g.cu * g.scale;
+    const ty = 50 - g.cv * g.scale;
+    inner.style.transform = `translate(${tx}%, ${ty}%) scale(${g.scale})`;
+  } else {
+    inner.style.transform = 'none';
+  }
+
+  document.querySelectorAll('#planModes button').forEach(b => b.classList.toggle('on', b.dataset.pm === pm));
+  $('togD').classList.toggle('on', state.showAnnos);
+  $('togS').classList.toggle('on', state.showSwings);
+  $('togDwg').classList.toggle('on', state.showDwg || pm === 'cad');
+}
+
+function renderTabs() {
+  $('zoneTabs').innerHTML = ZONES.map(z => {
+    const on = z.id === state.activeZone ? 'on' : '';
+    const dotCls = state.locked[z.id] ? 'good' : (z.hasP0 && state.choices[z.id] === 'cur' ? 'bad' : '');
+    const shortName = z.title.replace(/^\d+\s*/, '').split(/[·\s]/)[0];
+    return `<button class="ztab ${on}" data-z="${z.id}">
+      <i class="dot ${dotCls}"></i>
+      <b>${z.short}</b>
+      <span>${shortName}</span>
+    </button>`;
+  }).join('');
+  document.querySelectorAll('#zoneTabs .ztab').forEach(b => {
+    b.onclick = () => selectZone(b.dataset.z);
+  });
+}
+
+function renderRight() {
+  const z = curZone();
+  const chosen = state.choices[z.id];
+  const displayCode = state.flashCur ? 'cur' : chosen;
+  const opt = curOptObj(z, displayCode);
+  $('zTitle').textContent = z.title;
+  $('zBadge').textContent = state.locked[z.id] ? '已拍板 ✓' : z.badge;
+  $('zBadge').className = 'pill ' + (state.locked[z.id] ? 'good' : (z.hasP0 ? 'bad' : 'warn'));
+
+  // Option cards
+  $('optGrid').innerHTML = z.options.map(o => {
+    const cls = `opt-card ${o.code === 'cur' ? 'cur' : ''} ${o.code === chosen ? 'on' : ''}`;
+    return `<button class="${cls}" data-opt="${o.code}">
+      <div class="top"><span class="name">${o.name}</span><span class="keycap">${o.key}</span></div>
+      <div class="tag">${o.tag}</div>
+    </button>`;
+  }).join('');
+  document.querySelectorAll('#optGrid .opt-card').forEach(b => {
+    b.onclick = () => {
+      state.flashCur = false;
+      state.choices[z.id] = b.dataset.opt;
+      saveState();
+      renderAll();
+    };
+  });
+  $('optDesc').textContent = opt.desc;
+
+  // Camera buttons
+  const ci = Math.min(state.camIdx[z.id] || 0, z.cams.length - 1);
+  state.camIdx[z.id] = ci;
+  const cam = z.cams[ci];
+  $('camBtns').innerHTML = z.cams.map((c, idx) =>
+    `<button class="sm ${idx === ci ? 'on' : ''}" data-ci="${idx}">${c.label}</button>`
+  ).join('');
+  document.querySelectorAll('#camBtns button').forEach(b => {
+    b.onclick = () => { state.camIdx[z.id] = +b.dataset.ci; renderRight(); };
+  });
+
+  // 3D images
+  const curSrc = imgPathFor(cam, 'cur');
+  const newSrc = imgPathFor(cam, chosen);
+  const newLabel = curOptObj(z, chosen).name;
+
+  $('v3dSbs').style.display = state.v3dMode === 'sbs' ? 'grid' : 'none';
+  $('v3dSingle').style.display = state.v3dMode === 'single' ? 'block' : 'none';
+  $('v3dCurtain').style.display = state.v3dMode === 'curtain' ? 'block' : 'none';
+  document.querySelectorAll('#v3dModes button').forEach(b => b.classList.toggle('on', b.dataset.vm === state.v3dMode));
+
+  $('imgSbsCur').src = curSrc;
+  $('imgSbsNew').src = newSrc;
+  $('bSbsNew').textContent = chosen === 'cur' ? '当前仍为现状 v3' : newLabel;
+  $('bSbsNew').className = 'vbadge ' + (chosen === 'cur' ? 'bad' : 'after');
+
+  const showAfterInSingle = !state.flashCur && chosen !== 'cur';
+  $('imgSingle').src = showAfterInSingle ? newSrc : curSrc;
+  $('bSingle').textContent = showAfterInSingle ? `${newLabel}（按 Space 瞬切现状）` : '现状 v3（按 Space 瞬切新方案）';
+  $('bSingle').className = 'vbadge ' + (showAfterInSingle ? 'after' : 'bad');
+
+  $('imgCurBase').src = curSrc;
+  $('imgCurTop').src = newSrc;
+  $('bCurLeft').textContent = `左 · ${newLabel}`;
+
+  // Metrics table
+  $('metricsTbl').querySelector('tbody').innerHTML = opt.metrics.map(([k, v, st]) =>
+    `<tr><td>${k}</td><td><span class="pill ${st}">${v}</span></td></tr>`
+  ).join('');
+
+  // Lock button & note
+  const lb = $('btnLock');
+  lb.textContent = state.locked[z.id] ? '✓ 已锁定本区（点击解锁）' : '☆ 锁定本区拍板';
+  lb.className = state.locked[z.id] ? 'good' : '';
+  $('zoneNote').value = state.notes[z.id] || '';
+}
+
+function renderAll() {
+  updateStats();
+  renderTabs();
+  renderPlanPatches();
+  renderRight();
+}
+
+function selectZone(zid) {
+  state.activeZone = zid;
+  renderAll();
+}
+
+// Controls binding
+document.querySelectorAll('#planModes button').forEach(b => {
+  b.onclick = () => { state.planMode = b.dataset.pm; renderPlanPatches(); };
+});
+document.querySelectorAll('#v3dModes button').forEach(b => {
+  b.onclick = () => { state.v3dMode = b.dataset.vm; renderRight(); };
+});
+document.querySelectorAll('#svgZones .zpoly').forEach(g => {
+  g.onclick = () => selectZone(g.dataset.zone);
+});
+
+$('togD').onclick = () => { state.showAnnos = !state.showAnnos; renderPlanPatches(); };
+$('togS').onclick = () => { state.showSwings = !state.showSwings; renderPlanPatches(); };
+$('togDwg').onclick = () => { state.showDwg = !state.showDwg; renderPlanPatches(); };
+$('btnZoomZone').onclick = () => { state.zoomed = true; if (state.planMode === 'curtain' || state.planMode === 'sbs') state.planMode = 'composite'; renderPlanPatches(); };
+$('btnZoomReset').onclick = () => { state.zoomed = false; renderPlanPatches(); };
+
+$('btnAllCur').onclick = () => { state.flashCur = false; ZONES.forEach(z => state.choices[z.id] = 'cur'); saveState(); renderAll(); };
+$('btnAllA').onclick = () => { state.flashCur = false; ZONES.forEach(z => state.choices[z.id] = 'A'); saveState(); renderAll(); };
+$('btnGlobalFlip').onclick = () => { state.flashCur = !state.flashCur; renderAll(); };
+
+$('btnLock').onclick = () => {
+  const zid = state.activeZone;
+  state.locked[zid] = !state.locked[zid];
+  saveState();
+  renderAll();
+};
+$('zoneNote').oninput = e => {
+  state.notes[state.activeZone] = e.target.value;
+  saveState();
+};
+
+// Curtain sliders
+$('planCurtainRange').oninput = e => {
+  const v = e.target.value;
+  $('planCurtainTop').style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+  $('planCurtainLine').style.left = v + '%';
+};
+$('v3dCurtainRange').oninput = e => {
+  const v = e.target.value;
+  $('v3dCurtainTop').style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+  $('v3dCurtainLine').style.left = v + '%';
+};
+
+// Lightbox
+[$('figCur'), $('figNew'), $('v3dSingle')].forEach(el => {
+  el.onclick = () => {
+    const img = el.querySelector('img');
+    if (img && img.src) { $('lbImg').src = img.src; $('lightbox').classList.add('open'); }
+  };
+});
+$('lightbox').onclick = () => $('lightbox').classList.remove('open');
+
+// Export modal
+function buildExportMd() {
+  const lines = ['安澜上海 275 设计方案 2 · 位置与布局拍板清单（Phase 1）', ''];
+  ZONES.forEach(z => {
+    const o = curOptObj(z, state.choices[z.id]);
+    const st = state.locked[z.id] ? '[已拍板]' : '[待确认]';
+    const note = (state.notes[z.id] || '').trim();
+    lines.push(`- **${z.id} ${z.title}** ${st}：选 **${o.name}**（${o.tag}）${note ? ' — 备注：' + note : ''}`);
+  });
+  lines.push('', '请按以上拍板清单更新正式 build.py → 重建 scene.json → 导出 _v4.skp 并通过 audit.py 15 项回读校验（< 0.03 mm），仅局部重渲改动视角。');
+  return lines.join('\n');
+}
+$('btnExport').onclick = () => {
+  $('exportText').value = buildExportMd();
+  $('exportModal').classList.add('open');
+};
+$('btnCloseExport').onclick = () => $('exportModal').classList.remove('open');
+$('exportModal').onclick = e => { if (e.target.id === 'exportModal') $('exportModal').classList.remove('open'); };
+$('btnCopyMd').onclick = () => {
+  $('exportText').select();
+  navigator.clipboard?.writeText($('exportText').value).catch(() => document.execCommand('copy'));
+  $('btnCopyMd').textContent = '已复制 ✓';
+  setTimeout(() => $('btnCopyMd').textContent = '复制 Markdown 指令', 1500);
+};
+$('btnDownJson').onclick = () => {
+  const blob = new Blob([JSON.stringify({ choices: state.choices, locked: state.locked, notes: state.notes }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'anlan275_layout_decisions.json';
+  a.click();
+};
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.code === 'Escape') { $('lightbox').classList.remove('open'); $('exportModal').classList.remove('open'); return; }
+  if (e.code === 'Space') { e.preventDefault(); state.flashCur = !state.flashCur; renderAll(); return; }
+  const idx = ZONES.findIndex(z => z.id === state.activeZone);
+  if (e.key === 'ArrowRight') { selectZone(ZONES[(idx + 1) % ZONES.length].id); return; }
+  if (e.key === 'ArrowLeft') { selectZone(ZONES[(idx - 1 + ZONES.length) % ZONES.length].id); return; }
+  if (['0', '1', '2', '3'].includes(e.key)) {
+    const map = { '0': 'cur', '1': 'A', '2': 'B', '3': 'C' };
+    const code = map[e.key];
+    if (curZone().options.some(o => o.code === code)) {
+      state.flashCur = false;
+      state.choices[state.activeZone] = code;
+      saveState();
+      renderAll();
+    }
+    return;
+  }
+  const k = e.key.toLowerCase();
+  if (k === 'p') {
+    const arr = ['composite', 'curtain', 'sbs', 'cad'];
+    state.planMode = arr[(arr.indexOf(state.planMode) + 1) % arr.length];
+    renderPlanPatches();
+  } else if (k === 'v') {
+    const arr = ['sbs', 'curtain', 'single'];
+    state.v3dMode = arr[(arr.indexOf(state.v3dMode) + 1) % arr.length];
+    renderRight();
+  } else if (k === 'd') { state.showAnnos = !state.showAnnos; renderPlanPatches(); }
+  else if (k === 's') { state.showSwings = !state.showSwings; renderPlanPatches(); }
+});
+
+renderAll();
+</script>
+<script>if(new URLSearchParams(location.search).get("embed")==="1"){document.documentElement.classList.add("is-embed");var s=document.createElement("style");s.textContent=".is-embed .ext-nav{display:none!important}.is-embed .topbar{position:static;padding:7px 14px}";document.head.appendChild(s);}</script>
+</body>
+</html>
