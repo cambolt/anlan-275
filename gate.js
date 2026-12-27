@@ -112,7 +112,7 @@
       '<div class="ag-card" id="agCard">' +
       '<div class="ag-eyebrow">ANLAN SHANGHAI 275</div>' +
       '<h1 class="ag-title">设计方案交付与决策门户</h1>' +
-      '<p class="ag-sub">位置与布局决策系统 · 静态渲染画册（63 图）</p>' +
+      '<p class="ag-sub">布局决策 · 美学精修 · 静态渲染画册（63 图）</p>' +
       '<form class="ag-form" id="agForm" autocomplete="off">' +
       '<input class="ag-input" id="agPass" type="password" placeholder="请输入访问密码" autofocus required>' +
       '<button class="ag-btn" type="submit">解锁进入</button>' +

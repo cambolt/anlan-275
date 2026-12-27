@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="gate.js"></script>
+<title>安澜上海 275 · Phase 2 美学精修决策系统</title>
+<style>
+:root {
+  --bg:#f4f1eb; --panel:#fcfbf8; --ink:#2a2622; --muted:#6d655b;
+  --line:#d8d1c5; --walnut:#5d412f; --accent:#9f6236; --gold:#b89262;
+  --bad:#c23b32; --warn:#c5841d; --good:#237352;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Microsoft YaHei","PingFang SC",sans-serif}
+a{color:var(--walnut);text-underline-offset:4px}
+button{font:inherit;border:1px solid #c7bfb2;background:#fbfaf7;color:var(--ink);padding:5px 10px;border-radius:4px;cursor:pointer;transition:.15s}
+button:hover{background:#ebe5da}
+button.on{background:var(--walnut);color:#fff;border-color:var(--walnut)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+button.primary:hover{background:#875029}
+button.good{background:var(--good);color:#fff;border-color:var(--good)}
+button.sm{font-size:12px;padding:3px 8px}
+
+.topbar{position:sticky;top:0;z-index:40;background:#2a241f;color:#f5f1ea;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 2px 10px #0002}
+.brand small{display:block;font:11px Georgia,serif;letter-spacing:2.4px;color:#d6b28f}
+.brand h1{font:600 18px SimSun,serif;letter-spacing:1px;margin:1px 0 0}
+.brand a{color:#e8d3bc;font-size:12px;margin-left:10px}
+.tgroup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.topbar button{background:#41362e;color:#f5f1ea;border-color:#5e4f43;font-size:12.5px;padding:5px 10px}
+.topbar button:hover{background:#53453a}
+.topbar button.primary{background:#a96637;border-color:#a96637}
+.stat-pill{background:#3c322b;border:1px solid #594b40;border-radius:999px;padding:3px 10px;font-size:12px}
+.stat-pill b{color:#f4c58a;margin:0 2px}
+
+.workspace{display:grid;grid-template-columns:1.05fr 1.05fr;gap:14px;padding:12px 16px 22px;max-width:1920px;margin:auto;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;box-shadow:0 1px 4px #0000000a;min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid #e4ddd2;margin-bottom:8px}
+.card-head h2{margin:0;font-size:15.5px;font-weight:600}
+.sub-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+
+.plan-stage{position:relative;width:100%;aspect-ratio:2400/1520;background:#e6e1d7;border:1px solid #d4ccc0;border-radius:4px;overflow:hidden;user-select:none}
+.plan-inner{position:absolute;inset:0;transform-origin:0 0;transition:transform .28s cubic-bezier(.25,.8,.25,1)}
+.plan-inner img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+.plan-inner img.patch{z-index:2}
+.plan-inner svg{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:auto}
+.zpoly polygon{fill:transparent;stroke:#5d412f66;stroke-width:3;stroke-dasharray:10 6;cursor:pointer;transition:.15s}
+.zpoly:hover polygon{fill:#9f623618;stroke:#9f6236;stroke-width:5;stroke-dasharray:none}
+.zpoly.active polygon{fill:#9f623620;stroke:#9f6236;stroke-width:6;stroke-dasharray:none}
+.zpoly.locked polygon{stroke:#237352;stroke-width:5}
+.zlabel-bg{fill:#2a241fd8;stroke:#ffffffcc;stroke-width:2.5;cursor:pointer}
+.zpoly.active .zlabel-bg{fill:#9f6236;stroke:#fff;stroke-width:3.5}
+.zpoly.locked .zlabel-bg{fill:#237352}
+.zlabel{fill:#fff;font:bold 22px Georgia,sans-serif;pointer-events:none}
+.plan-badge{position:absolute;top:8px;left:8px;z-index:12;background:#2a231ed9;color:#fff;font-size:12px;padding:3px 9px;border-radius:3px;pointer-events:none}
+.plan-badge.right{left:auto;right:8px;background:#237352e0}
+
+#planCurtain{position:absolute;inset:0;z-index:10;display:none}
+#planCurtainTop{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+#planCurtainTop img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#planCurtainLine{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 8px #0009;z-index:13;pointer-events:none}
+#planCurtainLine::after{content:"⇄";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--walnut);color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+#planCurtainRange{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:14;margin:0}
+#planSbs{position:absolute;inset:0;z-index:10;display:none;grid-template-columns:1fr 1fr;gap:4px;background:#d8d1c5;padding:4px}
+#planSbs .pane{position:relative;overflow:hidden;background:#e6e1d7}
+#planSbs .pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+
+/* 60-30-10 Live Material Palette Bar */
+.palette-box{margin-top:10px;border-top:1px dashed #d5cdc0;padding-top:9px}
+.palette-title{font-size:12px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+.palette-bar{display:grid;grid-template-columns:6fr 3fr 1.6fr;gap:6px;height:44px}
+.swatch{border-radius:4px;border:1px solid #00000018;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11.5px;font-weight:600;box-shadow:inset 0 1px 2px #fff4}
+.swatch small{font-weight:400;opacity:.85}
+
+/* Tabs & Options */
+.zone-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.ztab{display:flex;flex-direction:column;align-items:center;padding:6px 4px;font-size:12px;border:1px solid #cfc7b9;border-radius:4px;background:#f7f4ee;position:relative}
+.ztab b{font:bold 13px Georgia,serif}
+.ztab span{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.ztab.on{background:var(--walnut);color:#fff;border-color:var(--walnut)}
+.ztab.on span{color:#e9ddd0}
+.dot{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.dot.good{background:var(--good)}
+
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin-bottom:10px}
+.opt-card{border:1.5px solid #cfc7b9;border-radius:5px;padding:7px 9px;background:#faf8f3;cursor:pointer;text-align:left;transition:.15s}
+.opt-card:hover{border-color:var(--accent);background:#f3ede2}
+.opt-card.on{border-color:var(--accent);background:#fff7f1;box-shadow:0 0 0 1px var(--accent)}
+.opt-card.cur.on{border-color:#7c6d5f;background:#f5f2ec;box-shadow:0 0 0 1px #7c6d5f}
+.opt-card .top{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:2px}
+.opt-card .name{font-weight:700;font-size:13px}
+.opt-card .keycap{font:11px Georgia,serif;background:#e3dcd0;border-radius:3px;padding:0 5px;color:#4a3f35}
+.opt-card .tag{font-size:11px;color:var(--muted)}
+.opt-desc{background:#f3efe7;border-left:3px solid var(--accent);padding:7px 10px;font-size:12.5px;color:#423a32;border-radius:0 4px 4px 0;margin-bottom:10px}
+
+.view3d-wrap{position:relative;width:100%;aspect-ratio:1800/1120;background:#dfd9ce;border:1px solid #cfc7b9;border-radius:4px;overflow:hidden}
+.view3d-sbs{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#cfc7b9}
+.view3d-sbs figure{margin:0;position:relative;background:#e5e0d7;overflow:hidden;cursor:zoom-in}
+.view3d-sbs img{width:100%;height:100%;object-fit:contain;display:block}
+.vbadge{position:absolute;top:7px;left:7px;background:#2f2822d4;color:#fff;font-size:11.5px;padding:2px 8px;border-radius:3px;pointer-events:none;z-index:4}
+.vbadge.after{background:#237352e0;left:auto;right:7px}
+#v3dSingle{position:absolute;inset:0;display:none;cursor:zoom-in}
+#v3dSingle img{width:100%;height:100%;object-fit:contain;display:block}
+#v3dCurtain{position:absolute;inset:0;display:none}
+#v3dCurtain img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#v3dCurtainTop{clip-path:inset(0 50% 0 0);z-index:2}
+#v3dCurtainLine{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 8px #0009;z-index:3;pointer-events:none}
+#v3dCurtainLine::after{content:"⇄";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--walnut);color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+#v3dCurtainRange{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:5;margin:0}
+
+table.metrics{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+table.metrics th,table.metrics td{border-bottom:1px solid #e4ddd2;padding:5px 8px;text-align:left}
+table.metrics th{background:#f0ebe1;color:#4a4138;font-weight:600}
+.pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600}
+.pill.bad{background:#fbe6e5;color:var(--bad)}
+.pill.warn{background:#fcf0dc;color:#9b6510}
+.pill.good{background:#e1f3eb;color:var(--good)}
+.pill.ok{background:#ece7de;color:#554c42}
+.lock-row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.lock-row input{flex:1;min-width:160px;font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid #c7bfb2;border-radius:4px;background:#fff}
+
+.modal{position:fixed;inset:0;background:#1d1915d8;z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
+.modal.open{display:flex}
+.modal-box{background:#fcfbf8;border-radius:8px;max-width:860px;width:100%;max-height:88vh;overflow:auto;padding:18px;box-shadow:0 12px 40px #0006}
+.modal-box textarea{width:100%;height:260px;font:12.5px/1.55 Consolas,"Microsoft YaHei",monospace;padding:10px;border:1px solid #cfc7b9;border-radius:4px;background:#f7f4ee}
+.z7-bar{background:#f2eee6;border:1px solid #d5cdc0;border-radius:4px;padding:8px 10px;margin-bottom:10px;font-size:12.5px}
+.z7-bar select{font:inherit;font-size:12.5px;padding:3px 6px;margin-left:6px;border:1px solid #c0b7a8;border-radius:3px}
+#lightbox img{max-width:94vw;max-height:88vh;border-radius:4px}
+.kbd-bar{font-size:11.5px;color:#6c6358;text-align:center;padding:0 16px 20px}
+kbd{background:#e5dfd4;border:1px solid #c8c0b3;border-radius:3px;padding:0 5px;font:11px Consolas,monospace;color:#3d352d}
+@media(max-width:1180px){.workspace{grid-template-columns:1fr}.zone-tabs{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <small>ANLAN SHANGHAI 275 · PHASE 2 AESTHETIC STUDIO</small>
+    <h1>美学精修决策系统（基于 _v4 布局）<a href="decision.html" target="_top" class="ext-nav">Phase 1 布局决策</a><a href="gallery.html" target="_top" class="ext-nav">设计交付稿画册 ↗</a></h1>
+  </div>
+  <div class="tgroup">
+    <span class="stat-pill" id="statLocked">已拍板 <b>0</b>/6 模块</span>
+  </div>
+  <div class="tgroup">
+    <button id="btnAllCur">全部现状 (v4)</button>
+    <button id="btnAllA">全部推荐 (A)</button>
+    <button class="primary" id="btnGlobalFlip">⇄ 前后瞬切 (Space)</button>
+    <button id="btnExport">导出 _v5 拍板清单</button>
+  </div>
+</div>
+
+<div class="workspace">
+  <!-- LEFT: Live Composite Floor Plan + 60-30-10 Palette -->
+  <section class="card">
+    <div class="card-head">
+      <h2>正交平面定位与实时美学效果拼合</h2>
+      <div class="tgroup" id="planModes">
+        <button class="sm on" data-pm="composite">交互组合</button>
+        <button class="sm" data-pm="curtain">整屋卷帘</button>
+        <button class="sm" data-pm="sbs">整屋并排</button>
+      </div>
+    </div>
+    <div class="sub-bar">
+      <span style="font-size:12px;color:var(--muted)">点击 <b>A1–A6</b> 切换美学模块 · 平行投影 0 px 对齐</span>
+      <div class="tgroup">
+        <button class="sm" id="btnZoomMod">放大聚焦</button>
+        <button class="sm" id="btnZoomReset">重置全图</button>
+      </div>
+    </div>
+    <div class="plan-stage">
+      <div class="plan-inner" id="planInner">
+        <img id="planBase" src="aesthetic_img/top.jpg" alt="v4正交平面" draggable="false">
+        <img class="patch p_A1_A" data-prefix="main" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(44.045% 26.985%, 67.575% 26.985%, 67.575% 50.000%, 44.045% 50.000%);display:none" draggable="false">
+<img class="patch p_A1_B" data-prefix="main" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(44.045% 26.985%, 67.575% 26.985%, 67.575% 50.000%, 44.045% 50.000%);display:none" draggable="false">
+<img class="patch p_A1_C" data-prefix="main" src="aesthetic_img/optC/top.jpg" alt="" style="clip-path:polygon(44.045% 26.985%, 67.575% 26.985%, 67.575% 50.000%, 44.045% 50.000%);display:none" draggable="false">
+<img class="patch p_A2_A" data-prefix="main" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(42.171% 55.918%, 70.073% 55.918%, 70.073% 92.742%, 42.171% 92.742%);display:none" draggable="false">
+<img class="patch p_A2_B" data-prefix="main" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(42.171% 55.918%, 70.073% 55.918%, 70.073% 92.742%, 42.171% 92.742%);display:none" draggable="false">
+<img class="patch p_A3_A" data-prefix="main" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 61.508%, 71.739% 61.508%);display:none" draggable="false">
+<img class="patch p_A3_B" data-prefix="main" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 61.508%, 71.739% 61.508%);display:none" draggable="false">
+<img class="patch p_A4_A" data-prefix="main" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%);display:none" draggable="false">
+<img class="patch p_A4_B" data-prefix="main" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%);display:none" draggable="false">
+<img class="patch p_A5_A" data-prefix="main" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(27.178% 58.877%, 41.546% 58.877%, 41.546% 89.126%, 27.178% 89.126%);display:none" draggable="false">
+<img class="patch p_A5_A" data-prefix="main" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%);display:none" draggable="false">
+<img class="patch p_A5_B" data-prefix="main" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(27.178% 58.877%, 41.546% 58.877%, 41.546% 89.126%, 27.178% 89.126%);display:none" draggable="false">
+<img class="patch p_A5_B" data-prefix="main" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%);display:none" draggable="false">
+<img class="patch p_A6_A" data-prefix="main" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(8.437% 58.548%, 26.970% 58.548%, 26.970% 89.126%, 8.437% 89.126%);display:none" draggable="false">
+<img class="patch p_A6_A" data-prefix="main" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(71.739% 61.836%, 87.357% 61.836%, 87.357% 92.742%, 71.739% 92.742%);display:none" draggable="false">
+<img class="patch p_A6_B" data-prefix="main" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(8.437% 58.548%, 26.970% 58.548%, 26.970% 89.126%, 8.437% 89.126%);display:none" draggable="false">
+<img class="patch p_A6_B" data-prefix="main" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(71.739% 61.836%, 87.357% 61.836%, 87.357% 92.742%, 71.739% 92.742%);display:none" draggable="false">
+        <svg id="svgMods" viewBox="0 0 2400 1520"><g class="zpoly" data-mod="A1"><polygon points="1057.1,410.2 1621.8,410.2 1621.8,760.0 1057.1,760.0"/><rect class="zlabel-bg" x="1298.94" y="480.13" width="76" height="40" rx="6"/><text class="zlabel" x="1336.94" y="508.13" text-anchor="middle">A1</text></g>
+<g class="zpoly" data-mod="A2"><polygon points="1012.1,850.0 1681.8,850.0 1681.8,1409.7 1012.1,1409.7"/><rect class="zlabel-bg" x="1308.93" y="1084.83" width="76" height="40" rx="6"/><text class="zlabel" x="1346.93" y="1112.83" text-anchor="middle">A2</text></g>
+<g class="zpoly" data-mod="A3"><polygon points="1721.7,740.0 2086.6,740.0 2086.6,934.9 1721.7,934.9"/><rect class="zlabel-bg" x="1808.68" y="814.97" width="76" height="40" rx="6"/><text class="zlabel" x="1846.68" y="842.97" text-anchor="middle">A3</text></g>
+<g class="zpoly" data-mod="A4"><polygon points="262.5,525.1 802.2,525.1 802.2,884.9 262.5,884.9"/><rect class="zlabel-bg" x="509.32000000000005" y="610.07" width="76" height="40" rx="6"/><text class="zlabel" x="547.32" y="638.07" text-anchor="middle">A4</text></g>
+<g class="zpoly" data-mod="A5"><polygon points="652.3,894.9 997.1,894.9 997.1,1354.7 652.3,1354.7"/><polygon points="2086.6,750.0 2271.5,750.0 2271.5,919.9 2086.6,919.9"/><rect class="zlabel-bg" x="774.18" y="1109.82" width="76" height="40" rx="6"/><text class="zlabel" x="812.18" y="1137.82" text-anchor="middle">A5</text></g>
+<g class="zpoly" data-mod="A6"><polygon points="202.5,889.9 647.3,889.9 647.3,1354.7 202.5,1354.7"/><polygon points="1721.7,939.9 2096.6,939.9 2096.6,1409.7 1721.7,1409.7"/><rect class="zlabel-bg" x="444.35" y="1084.83" width="76" height="40" rx="6"/><text class="zlabel" x="482.35" y="1112.83" text-anchor="middle">A6</text></g></svg>
+      </div>
+      <span class="plan-badge right" id="planBadge">当前美学组合</span>
+
+      <div id="planCurtain">
+        <img src="aesthetic_img/top.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill" alt="v4">
+        <div id="planCurtainTop">
+          <img src="aesthetic_img/top.jpg" alt="v4">
+          <img class="patch p_A1_A" data-prefix="curt" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(44.045% 26.985%, 67.575% 26.985%, 67.575% 50.000%, 44.045% 50.000%);display:none" draggable="false">
+<img class="patch p_A1_B" data-prefix="curt" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(44.045% 26.985%, 67.575% 26.985%, 67.575% 50.000%, 44.045% 50.000%);display:none" draggable="false">
+<img class="patch p_A1_C" data-prefix="curt" src="aesthetic_img/optC/top.jpg" alt="" style="clip-path:polygon(44.045% 26.985%, 67.575% 26.985%, 67.575% 50.000%, 44.045% 50.000%);display:none" draggable="false">
+<img class="patch p_A2_A" data-prefix="curt" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(42.171% 55.918%, 70.073% 55.918%, 70.073% 92.742%, 42.171% 92.742%);display:none" draggable="false">
+<img class="patch p_A2_B" data-prefix="curt" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(42.171% 55.918%, 70.073% 55.918%, 70.073% 92.742%, 42.171% 92.742%);display:none" draggable="false">
+<img class="patch p_A3_A" data-prefix="curt" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 61.508%, 71.739% 61.508%);display:none" draggable="false">
+<img class="patch p_A3_B" data-prefix="curt" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 61.508%, 71.739% 61.508%);display:none" draggable="false">
+<img class="patch p_A4_A" data-prefix="curt" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%);display:none" draggable="false">
+<img class="patch p_A4_B" data-prefix="curt" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%);display:none" draggable="false">
+<img class="patch p_A5_A" data-prefix="curt" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(27.178% 58.877%, 41.546% 58.877%, 41.546% 89.126%, 27.178% 89.126%);display:none" draggable="false">
+<img class="patch p_A5_A" data-prefix="curt" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%);display:none" draggable="false">
+<img class="patch p_A5_B" data-prefix="curt" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(27.178% 58.877%, 41.546% 58.877%, 41.546% 89.126%, 27.178% 89.126%);display:none" draggable="false">
+<img class="patch p_A5_B" data-prefix="curt" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%);display:none" draggable="false">
+<img class="patch p_A6_A" data-prefix="curt" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(8.437% 58.548%, 26.970% 58.548%, 26.970% 89.126%, 8.437% 89.126%);display:none" draggable="false">
+<img class="patch p_A6_A" data-prefix="curt" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(71.739% 61.836%, 87.357% 61.836%, 87.357% 92.742%, 71.739% 92.742%);display:none" draggable="false">
+<img class="patch p_A6_B" data-prefix="curt" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(8.437% 58.548%, 26.970% 58.548%, 26.970% 89.126%, 8.437% 89.126%);display:none" draggable="false">
+<img class="patch p_A6_B" data-prefix="curt" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(71.739% 61.836%, 87.357% 61.836%, 87.357% 92.742%, 71.739% 92.742%);display:none" draggable="false">
+        </div>
+        <span class="plan-badge right" style="left:8px;right:auto">左 · 美学组合</span>
+        <span class="plan-badge">右 · 现状 v4</span>
+        <div id="planCurtainLine"></div>
+        <input id="planCurtainRange" type="range" min="0" max="100" value="50" aria-label="整屋平面卷帘">
+      </div>
+
+      <div id="planSbs">
+        <div class="pane"><img src="aesthetic_img/top.jpg" alt="v4"><span class="plan-badge">现状 v4</span></div>
+        <div class="pane"><img src="aesthetic_img/top.jpg" alt="底图"><img class="patch p_A1_A" data-prefix="sbs" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(44.045% 26.985%, 67.575% 26.985%, 67.575% 50.000%, 44.045% 50.000%);display:none" draggable="false">
+<img class="patch p_A1_B" data-prefix="sbs" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(44.045% 26.985%, 67.575% 26.985%, 67.575% 50.000%, 44.045% 50.000%);display:none" draggable="false">
+<img class="patch p_A1_C" data-prefix="sbs" src="aesthetic_img/optC/top.jpg" alt="" style="clip-path:polygon(44.045% 26.985%, 67.575% 26.985%, 67.575% 50.000%, 44.045% 50.000%);display:none" draggable="false">
+<img class="patch p_A2_A" data-prefix="sbs" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(42.171% 55.918%, 70.073% 55.918%, 70.073% 92.742%, 42.171% 92.742%);display:none" draggable="false">
+<img class="patch p_A2_B" data-prefix="sbs" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(42.171% 55.918%, 70.073% 55.918%, 70.073% 92.742%, 42.171% 92.742%);display:none" draggable="false">
+<img class="patch p_A3_A" data-prefix="sbs" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 61.508%, 71.739% 61.508%);display:none" draggable="false">
+<img class="patch p_A3_B" data-prefix="sbs" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 61.508%, 71.739% 61.508%);display:none" draggable="false">
+<img class="patch p_A4_A" data-prefix="sbs" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%);display:none" draggable="false">
+<img class="patch p_A4_B" data-prefix="sbs" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%);display:none" draggable="false">
+<img class="patch p_A5_A" data-prefix="sbs" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(27.178% 58.877%, 41.546% 58.877%, 41.546% 89.126%, 27.178% 89.126%);display:none" draggable="false">
+<img class="patch p_A5_A" data-prefix="sbs" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%);display:none" draggable="false">
+<img class="patch p_A5_B" data-prefix="sbs" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(27.178% 58.877%, 41.546% 58.877%, 41.546% 89.126%, 27.178% 89.126%);display:none" draggable="false">
+<img class="patch p_A5_B" data-prefix="sbs" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%);display:none" draggable="false">
+<img class="patch p_A6_A" data-prefix="sbs" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(8.437% 58.548%, 26.970% 58.548%, 26.970% 89.126%, 8.437% 89.126%);display:none" draggable="false">
+<img class="patch p_A6_A" data-prefix="sbs" src="aesthetic_img/optA/top.jpg" alt="" style="clip-path:polygon(71.739% 61.836%, 87.357% 61.836%, 87.357% 92.742%, 71.739% 92.742%);display:none" draggable="false">
+<img class="patch p_A6_B" data-prefix="sbs" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(8.437% 58.548%, 26.970% 58.548%, 26.970% 89.126%, 8.437% 89.126%);display:none" draggable="false">
+<img class="patch p_A6_B" data-prefix="sbs" src="aesthetic_img/optB/top.jpg" alt="" style="clip-path:polygon(71.739% 61.836%, 87.357% 61.836%, 87.357% 92.742%, 71.739% 92.742%);display:none" draggable="false"><span class="plan-badge right">美学组合</span></div>
+      </div>
+    </div>
+
+    <div class="palette-box">
+      <div class="palette-title"><span id="palTitle">当前模块 60-30-10 材质色卡比例</span><span>点击右侧 0/1/2/3 实时切换</span></div>
+      <div class="palette-bar" id="paletteBar"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: Active Aesthetic Module Switcher & 3D Comparison -->
+  <section class="card">
+    <div class="zone-tabs" id="modTabs"></div>
+    <div class="card-head">
+      <h2 id="mTitle">—</h2>
+      <span class="pill ok" id="mBadge">待拍板</span>
+    </div>
+    <div class="opt-grid" id="optGrid"></div>
+    <div class="opt-desc" id="optDesc"></div>
+
+    <div class="sub-bar">
+      <div class="tgroup" id="camBtns"></div>
+      <div class="tgroup" id="v3dModes">
+        <button class="sm on" data-vm="sbs">并排对比</button>
+        <button class="sm" data-vm="curtain">卷帘对比</button>
+        <button class="sm" data-vm="single">单图瞬切</button>
+      </div>
+    </div>
+
+    <div class="view3d-wrap">
+      <div class="view3d-sbs" id="v3dSbs">
+        <figure id="figCur"><img id="imgSbsCur" src="" alt="现状v4"><span class="vbadge">现状 v4</span></figure>
+        <figure id="figNew"><img id="imgSbsNew" src="" alt="精修后"><span class="vbadge after" id="bSbsNew">方案 A</span></figure>
+      </div>
+      <div id="v3dSingle">
+        <img id="imgSingle" src="" alt="3D对比">
+        <span class="vbadge" id="bSingle">现状 v4</span>
+      </div>
+      <div id="v3dCurtain">
+        <img id="imgCurBase" src="" alt="现状v4">
+        <img id="imgCurTop" src="" alt="精修后">
+        <span class="vbadge after" style="left:7px;right:auto" id="bCurLeft">左 · 精修后</span>
+        <span class="vbadge" style="right:7px;left:auto">右 · 现状 v4</span>
+        <div id="v3dCurtainLine"></div>
+        <input id="v3dCurtainRange" type="range" min="0" max="100" value="50" aria-label="3D卷帘对比">
+      </div>
+    </div>
+
+    <table class="metrics" id="metricsTbl">
+      <thead><tr><th>精修维度（光影 / 材质 / 收口 / 工学）</th><th style="width:42%">对比状态</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="lock-row">
+      <button id="btnLock">☆ 锁定本模块拍板</button>
+      <input id="modNote" type="text" placeholder="记录美学备注（自动保存 localStorage）...">
+    </div>
+  </section>
+</div>
+
+<div class="kbd-bar">
+  快捷键：<kbd>←</kbd> / <kbd>→</kbd> 切换美学模块　｜　<kbd>0</kbd><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 切换现状/A/B/C　｜　<kbd>Space</kbd> 前后瞬切　｜　<kbd>P</kbd> 切换平面模式　｜　<kbd>V</kbd> 切换 3D 对比方式
+</div>
+
+<div class="modal" id="exportModal">
+  <div class="modal-box">
+    <div class="card-head">
+      <h2>导出 Phase 2 美学精修 + Z7 布局拍板清单（导出 _v5.skp）</h2>
+      <button class="sm" id="btnCloseExport">关闭</button>
+    </div>
+    <div class="z7-bar">
+      顺带勾选 <b>Z7 北侧休闲起居室（沙发床展开 + 书桌避开门洞）</b>：
+      <select id="z7Select">
+        <option value="Z7-A（推荐）：北窗沙发床向前展开至2180 + 南墙1700×600书桌（距门洞1150）">Z7-A（推荐）北窗展开 + 南墙书桌</option>
+        <option value="Z7-B：东墙北段朝西展开 + 西墙1950×580大书桌（距门洞2320）">Z7-B 西墙大书桌 + 东墙展开</option>
+        <option value="Z7-C：北窗贴东展开 + 南墙1600×550书桌（西留850走道）">Z7-C 贴东展开 + 西留850走道</option>
+        <option value="Z7 暂保持 v3 现状">暂保持 v3 现状</option>
+      </select>
+    </div>
+    <textarea id="exportText" readonly></textarea>
+    <div class="tgroup" style="margin-top:10px;justify-content:flex-end">
+      <button id="btnCopyMd" class="primary">复制 Markdown 指令</button>
+      <button id="btnDownJson">下载 JSON 配置</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="lightbox"><img id="lbImg" src="" alt="放大预览"></div>
+
+<script>
+const DATA = {"modules": [{"id": "A1", "short": "A1", "tab": "餐厅色系", "title": "A1 · 03 餐厅 3.2m 长桌软装与公区色系统一", "labelPos": [1336.94, 500.13], "cams": [{"id": "room03", "label": "餐厅近景与挂画", "cur": "aesthetic_img/room03.jpg"}, {"id": "room16", "label": "客厅回望客餐一体", "cur": "aesthetic_img/room16.jpg"}], "options": [{"code": "cur", "key": "0", "name": "现状 v4", "tag": "365 酒红+虎纹黑桌", "desc": "沿用 365 高饱和酒红餐椅、强对比虎纹黑桌与亮橘挂画，与客厅暖白奶油+胡桃木画风存在较强割裂。", "palette": [["60%", "#F0EBE1", "暖白基调"], ["30%", "#563C2B", "虎纹黑桌"], ["10%", "#7A3641", "高饱和酒红"]], "points": [["桌面气质", "虎纹黑金高反差石材", "warn"], ["餐椅配色", "酒红皮（抢视觉重心）", "warn"], ["客餐协调度", "三套色系割裂", "bad"], ["端景挂画", "亮橘立体派", "warn"]]}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "奢石洞石圆角+驼色鞍皮", "desc": "回归 60-30-10 静谧秩序：圆角暖白奢石桌面 + 双圆柱胡桃木桌腿 + 驼色鞍皮餐椅 + 侘寂大地色抽象挂画，客餐一气呵成。", "palette": [["60%", "#F3F0EA", "暖白奢石"], ["30%", "#6B4D39", "胡桃圆柱腿"], ["10%", "#A37E5F", "驼色鞍皮"]], "points": [["桌面气质", "3200×1080 大圆角奢石", "good"], ["餐椅配色", "驼色鞍皮+暖白滚边", "good"], ["客餐协调度", "与客厅驼色单椅呼应", "good"], ["端景挂画", "暖沙大地肌理画", "good"]]}, {"code": "B", "key": "2", "name": "方案 B", "tag": "全胡桃实木+燕麦布艺", "desc": "温润侘寂松弛感：整板圆角胡桃木桌面 + 纤细古铜钢构桌腿 + 燕麦色织物餐椅，触感温厚、久坐松弛。", "palette": [["60%", "#E8E0D3", "燕麦织物"], ["30%", "#6B4D39", "全胡桃大板"], ["10%", "#4A3A2E", "深古铜钢腿"]], "points": [["桌面气质", "全胡桃木圆角大板", "good"], ["餐椅配色", "燕麦布艺+驼色镶边", "good"], ["客餐协调度", "温润木质贯穿全厅", "good"], ["打理难度", "布艺需防污涂层", "ok"]]}, {"code": "C", "key": "3", "name": "方案 C", "tag": "哑光深岩板+焦糖棕皮", "desc": "沉稳现代轻奢：哑光深暖灰岩板桌面压住大横厅气场，配焦糖棕鞍皮餐椅与黄铜腰线，耐划耐烫极易打理。", "palette": [["60%", "#F4F0E8", "暖白墙地"], ["30%", "#484440", "哑光深岩板"], ["10%", "#6A493E", "焦糖棕皮"]], "points": [["桌面气质", "哑光深灰岩板（耐划）", "good"], ["餐椅配色", "焦糖棕鞍皮+沙色缝线", "good"], ["客餐协调度", "稳重压阵、低饱和", "good"], ["端景挂画", "暖沙大地肌理画", "good"]]}]}, {"id": "A2", "short": "A2", "tab": "客餐天花", "title": "A2 · 02+03 客餐厅一体大平顶与无主灯照明", "labelPos": [1346.93, 1104.83], "cams": [{"id": "room16", "label": "顶面双灯带前后对比", "cur": "aesthetic_img/room16.jpg"}, {"id": "room02", "label": "客厅主墙与南窗帘", "cur": "aesthetic_img/room02.jpg"}], "options": [{"code": "cur", "key": "0", "name": "现状 v4", "tag": "双道平行刺眼灯带", "desc": "客餐厅各自一套回字形灯带，导致交界处出现两条相距 560mm 的平行白线横割天花；客厅南窗无暗藏窗帘盒。", "palette": [["60%", "#F8F6F1", "分体吊顶"], ["30%", "#EBE5DA", "无窗帘柔化"], ["10%", "#FFE4B8", "双道割裂光带"]], "points": [["顶面完整性", "交界双线割裂大横厅", "bad"], ["光影层次", "均匀平光缺乏聚焦", "warn"], ["南窗软装", "裸窗无暗藏窗帘盒", "warn"]]}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "一体大平顶+防眩射灯+纱帘", "desc": "合并客餐厅为整面无接缝大平顶，彻底消除交界双灯带；布置 8 颗极简深防眩无边框射灯；南窗留 220mm 暗藏电动帘盒并配柔纱+垂帘。", "palette": [["60%", "#F8F6F1", "一体大平顶"], ["30%", "#DDD4C6", "暖灰垂帘柔纱"], ["10%", "#FFF0CE", "防眩重点光"]], "points": [["顶面完整性", "一整面干净大平顶", "good"], ["光影层次", "射灯重点+波纹石墙洗墙", "good"], ["南窗软装", "220mm 暗藏帘盒+双层帘", "good"]]}, {"code": "B", "key": "2", "name": "方案 B", "tag": "建筑悬浮顶+东西阴角槽", "desc": "同样取消中间双横线，改在东西两侧墙面边界拉通隐形洗墙阴角灯槽，营造悬浮建筑顶面与美术馆纵深感，南窗配双层帘。", "palette": [["60%", "#F8F6F1", "悬浮大平顶"], ["30%", "#DDD4C6", "暖灰垂帘柔纱"], ["10%", "#FFE4B8", "东西纵深洗墙"]], "points": [["顶面完整性", "无横向割裂、拉长纵深", "good"], ["光影层次", "见光不见灯极简洗墙", "good"], ["南窗软装", "220mm 暗藏帘盒+双层帘", "good"]]}]}, {"id": "A3", "short": "A3", "tab": "通顶玄关", "title": "A3 · 01 门厅真悬空鞋槽 + 全屋高柜通顶收口", "labelPos": [1846.68, 834.97], "cams": [{"id": "room01", "label": "门厅端景与悬空鞋槽", "cur": "aesthetic_img/room01.jpg"}, {"id": "room16", "label": "水吧与钢琴柜顶收口", "cur": "aesthetic_img/room16.jpg"}], "options": [{"code": "cur", "key": "0", "name": "现状 v4", "tag": "黑底座bug+顶积灰槽", "desc": "门厅左右衣帽柜底 180mm 被建成了厚重实心黑踢脚块；壁龛上方露两道黑竖缝；全屋高柜停在 2680 留出 180–240mm 积灰暗槽。", "palette": [["60%", "#EFEBE2", "暖白柜门"], ["30%", "#6B4D39", "胡桃露顶边"], ["10%", "#2A2623", "厚黑底座"]], "points": [["玄关悬空鞋槽", "实心黑块未挖空", "bad"], ["壁龛上方收口", "暴露两道黑竖缝", "bad"], ["高柜顶部积灰", "留空 180–240mm", "warn"]]}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "一门到顶20mm影缝+真挖空", "desc": "门厅柜底真正挖空 180mm 配底部暖光感应灯带；壁龛上方补齐平暖白门楣彻底藏黑缝；客餐厅与主衣帽间高柜全部加高至吊顶留 20mm 极窄影缝。", "palette": [["60%", "#EFEBE2", "一门到顶暖白"], ["30%", "#6B4D39", "壁龛胡桃木"], ["10%", "#FFE4B8", "悬空踢脚灯"]], "points": [["玄关悬空鞋槽", "真挖空 180mm + 暖光带", "good"], ["壁龛上方收口", "齐平暖白门楣零黑缝", "good"], ["高柜顶部积灰", "到顶留 20mm 工艺影缝", "good"]]}, {"code": "B", "key": "2", "name": "方案 B", "tag": "吊顶封板假梁+胡桃通顶", "desc": "同样修复玄关真挖空 180mm 悬空鞋槽；高柜保持经典 2680 黄金门高比例，上方补齐墙面同色建筑封板假梁，防积灰且更显稳重。", "palette": [["60%", "#F4F0E8", "建筑封板假梁"], ["30%", "#6B4D39", "2680通顶壁龛"], ["10%", "#FFE4B8", "悬空踢脚灯"]], "points": [["玄关悬空鞋槽", "真挖空 180mm + 暖光带", "good"], ["壁龛上方收口", "胡桃木直顶假梁零黑缝", "good"], ["柜门稳定性", "2680 门高防变形更稳", "good"]]}]}, {"id": "A4", "short": "A4", "tab": "柜体虚实", "title": "A4 · 08 主衣帽间 + 02 客厅西墙展示虚实节奏", "labelPos": [547.32, 630.07], "cams": [{"id": "room08", "label": "主衣帽间北柜展示", "cur": "aesthetic_img/room08.jpg"}, {"id": "room16", "label": "客厅西墙钢琴与边柜", "cur": "aesthetic_img/room16.jpg"}], "options": [{"code": "cur", "key": "0", "name": "现状 v4", "tag": "大面积纯白平板门", "desc": "主衣帽间北墙整排纯白平板门略显压抑封闭，客厅西墙钢琴两侧也全部为实心白门，缺少通透呼吸感与陈列焦点。", "palette": [["60%", "#EFEBE2", "全封闭白门"], ["30%", "#6B4D39", "内部隐藏胡桃"], ["10%", "#C2A274", "外凸拉手"]], "points": [["虚实比例", "10:0 全封闭平板门", "warn"], ["防尘性能", "良好", "good"], ["氛围精致度", "缺少精品店展示感", "warn"]]}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "极窄古铜茶玻门+暖光层板", "desc": "主衣帽间北墙居中 2 组与客厅西墙两端各 1 组升级为「极窄古铜铝框茶玻展示门 + 胡桃木层板 + 3000K 暖光灯带」，兼顾高级陈列感与防尘。", "palette": [["60%", "#EFEBE2", "暖白平板门"], ["30%", "#6B4D39", "暖光胡桃层板"], ["10%", "#4E4237", "古铜茶玻门"]], "points": [["虚实比例", "8:2 高定买手店节奏", "good"], ["防尘性能", "茶玻密封完全防尘", "good"], ["氛围精致度", "夜间氛围灯极富层次", "good"]]}, {"code": "B", "key": "2", "name": "方案 B", "tag": "开放胡桃格+无拉手隐形门", "desc": "取消局部柜门改为开放式胡桃木发光展示格，同时将全排白门升级为反弹器无拉手极简门面，立面更干净克制。", "palette": [["60%", "#EFEBE2", "无拉手极简门"], ["30%", "#6B4D39", "开放胡桃格"], ["10%", "#FFE4B8", "层板暖光"]], "points": [["虚实比例", "8:2 温暖开放格节奏", "good"], ["防尘性能", "开放格需定期掸灰", "warn"], ["立面简洁度", "无凸出拉手极简", "good"]]}]}, {"id": "A5", "short": "A5", "tab": "电竞洗衣", "title": "A5 · 04 电竞室与 13 洗衣间质感及工学精修", "labelPos": [812.18, 1129.82], "cams": [{"id": "room04", "label": "电竞工作室西墙与椅", "cur": "aesthetic_img/room04.jpg"}, {"id": "room13", "label": "洗衣间净深与齐平收口", "cur": "aesthetic_img/room13.jpg"}], "options": [{"code": "cur", "key": "0", "name": "现状 v4", "tag": "黑柱挡膝+北柜挤占", "desc": "电竞室桌下黑中撑挡膝盖、西墙 4.3m 空白回声大、直背餐椅不适合久坐；洗衣间叠放塔前仅 750mm 且吊柜西侧板露出突兀胡桃木。", "palette": [["60%", "#F4F0E8", "空旷白墙"], ["30%", "#6B4D39", "整板胡桃桌"], ["10%", "#2A2623", "挡膝黑柱"]], "points": [["电竞桌下腿部", "落地黑柱挡膝", "bad"], ["电竞椅工学", "直背硬餐椅", "bad"], ["洗衣间前净深", "仅 750mm（开门挤）", "bad"]]}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "胡桃吸音格栅+撤北柜", "desc": "电竞室撤黑柱改贴墙隐藏钢架（腿部 100% 腾空）+ 2.6m 胡桃木吸音格栅背墙 + 发光搁板 + 五爪人体工学椅 + 南窗帘；洗衣间撤北浅柜扩净深至 950mm，塔顶侧板齐平暖白 + 水槽任务灯。", "palette": [["60%", "#F4F0E8", "暖白齐平收口"], ["30%", "#6B4D39", "胡桃吸音格栅"], ["10%", "#3F4245", "工学网格椅"]], "points": [["电竞桌下腿部", "贴墙钢架 100% 腾空", "good"], ["电竞椅工学", "五爪扶手人体工学椅", "good"], ["洗衣间前净深", "950mm + 齐平白侧板", "good"]]}, {"code": "B", "key": "2", "name": "方案 B", "tag": "浅灰吸音硬包+薄悬吊柜", "desc": "电竞室西墙改低反差浅灰吸音布艺硬包（护眼降噪更耐看）+ 贴墙钢架 + 工学椅；洗衣间下部全空保 950mm 净深，北墙保留高悬薄吊柜增加洗涤剂收纳。", "palette": [["60%", "#F4F0E8", "暖白齐平收口"], ["30%", "#CFC7BC", "暖灰吸音硬包"], ["10%", "#3F4245", "工学网格椅"]], "points": [["电竞背墙对比", "柔和灰绒护眼降回声", "good"], ["电竞椅工学", "五爪扶手人体工学椅", "good"], ["洗衣收纳+净深", "950mm 净深 + 高悬薄柜", "good"]]}]}, {"id": "A6", "short": "A6", "tab": "卧室氛围", "title": "A6 · 07 主卧与 11 东卧静谧睡眠氛围精修", "labelPos": [482.35, 1104.83], "cams": [{"id": "room07", "label": "主卧床头与弧窗纱帘", "cur": "aesthetic_img/room07.jpg"}, {"id": "room11", "label": "东卧窗帘与落地灯", "cur": "aesthetic_img/room11.jpg"}], "options": [{"code": "cur", "key": "0", "name": "现状 v4", "tag": "回字灯带+裸窗无帘", "desc": "两间卧室顶面均采用刺眼四周回字灯带、窗边无软质窗帘柔化光线，主卧挂画色调与暖沙护墙板略有跳跃。", "palette": [["60%", "#EFEBE2", "硬朗裸窗"], ["30%", "#C8AE86", "暖沙护墙板"], ["10%", "#6A493E", "皮质床头"]], "points": [["卧室照明眩光", "四周亮圈略刺眼", "warn"], ["窗边柔光遮蔽", "无双层帘与弧窗纱", "bad"], ["挂画色调融合", "偏冷暗跳跃", "warn"]]}, {"code": "A", "key": "1", "name": "方案 A · 推荐", "tag": "双层纱帘+洗墙光+暖沙画", "desc": "撤掉刺眼回字灯带，改床头顶暗藏洗墙光 + 防眩床尾射灯；全窗增设暖白透光纱帘（含主卧 R=930 弧窗弯曲纱）与垂坠遮光帘；更换暖沙大地色肌理画；东卧休闲椅补极简黄铜落地灯。", "palette": [["60%", "#F6F3EC", "透光弧窗纱帘"], ["30%", "#C8AE86", "暖沙护墙/挂画"], ["10%", "#C2A274", "拉丝黄铜灯"]], "points": [["卧室照明眩光", "零眩光间接洗墙光", "good"], ["窗边柔光遮蔽", "双层垂帘+弧窗柔纱", "good"], ["挂画色调融合", "暖沙大地水平线画作", "good"]]}, {"code": "B", "key": "2", "name": "方案 B", "tag": "胡桃格栅床头+黄铜吊灯", "desc": "同样配双层窗帘/弧窗纱、无眩光洗墙光与暖沙肌理画；床头改为暖白两侧 + 中段胡桃木格栅背景，床头台灯升级为顶面垂坠黄铜小吊灯，100% 释放床头柜台面。", "palette": [["60%", "#EFEBE2", "暖白两侧护墙"], ["30%", "#6B4D39", "胡桃格栅床头"], ["10%", "#C2A274", "垂坠黄铜吊灯"]], "points": [["床头背景层次", "暖白+胡桃格栅质感", "good"], ["床头柜台面", "吊灯替代台灯全释放", "good"], ["窗边柔光遮蔽", "双层垂帘+弧窗柔纱", "good"]]}]}], "geom": {"A1": {"clips": ["polygon(44.045% 26.985%, 67.575% 26.985%, 67.575% 50.000%, 44.045% 50.000%)"], "svg_polys": ["1057.1,410.2 1621.8,410.2 1621.8,760.0 1057.1,760.0"], "zoom": {"cu": 55.81, "cv": 38.49, "scale": 2.7}}, "A2": {"clips": ["polygon(42.171% 55.918%, 70.073% 55.918%, 70.073% 92.742%, 42.171% 92.742%)"], "svg_polys": ["1012.1,850.0 1681.8,850.0 1681.8,1409.7 1012.1,1409.7"], "zoom": {"cu": 56.12, "cv": 74.33, "scale": 2.231}}, "A3": {"clips": ["polygon(71.739% 48.685%, 86.940% 48.685%, 86.940% 61.508%, 71.739% 61.508%)"], "svg_polys": ["1721.7,740.0 2086.6,740.0 2086.6,934.9 1721.7,934.9"], "zoom": {"cu": 79.34, "cv": 55.1, "scale": 2.7}}, "A4": {"clips": ["polygon(10.936% 34.547%, 33.425% 34.547%, 33.425% 58.220%, 10.936% 58.220%)"], "svg_polys": ["262.5,525.1 802.2,525.1 802.2,884.9 262.5,884.9"], "zoom": {"cu": 22.18, "cv": 46.38, "scale": 2.7}}, "A5": {"clips": ["polygon(27.178% 58.877%, 41.546% 58.877%, 41.546% 89.126%, 27.178% 89.126%)", "polygon(86.940% 49.342%, 94.645% 49.342%, 94.645% 60.521%, 86.940% 60.521%)"], "svg_polys": ["652.3,894.9 997.1,894.9 997.1,1354.7 652.3,1354.7", "2086.6,750.0 2271.5,750.0 2271.5,919.9 2086.6,919.9"], "zoom": {"cu": 60.91, "cv": 69.23, "scale": 1.325}}, "A6": {"clips": ["polygon(8.437% 58.548%, 26.970% 58.548%, 26.970% 89.126%, 8.437% 89.126%)", "polygon(71.739% 61.836%, 87.357% 61.836%, 87.357% 92.742%, 71.739% 92.742%)"], "svg_polys": ["202.5,889.9 647.3,889.9 647.3,1354.7 202.5,1354.7", "1721.7,939.9 2096.6,939.9 2096.6,1409.7 1721.7,1409.7"], "zoom": {"cu": 47.9, "cv": 75.65, "scale": 1.15}}}};
+const MODS = DATA.modules;
+const GEOM = DATA.geom;
+const STORAGE_KEY = 'anlan275_plan2_p2_aesthetic_v1';
+
+const state = {
+  activeMod: 'A1',
+  choices: {},
+  locked: {},
+  notes: {},
+  camIdx: {},
+  planMode: 'composite',
+  v3dMode: 'sbs',
+  flashCur: false,
+  zoomed: false,
+};
+MODS.forEach(m => {
+  state.choices[m.id] = 'A';
+  state.locked[m.id] = false;
+  state.notes[m.id] = '';
+  state.camIdx[m.id] = 0;
+});
+try {
+  const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  if (s && s.choices) {
+    Object.assign(state.choices, s.choices);
+    Object.assign(state.locked, s.locked || {});
+    Object.assign(state.notes, s.notes || {});
+  }
+} catch (_) {}
+const saveState = () => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ choices: state.choices, locked: state.locked, notes: state.notes })); } catch (_) {}
+};
+
+const $ = id => document.getElementById(id);
+const curMod = () => MODS.find(m => m.id === state.activeMod);
+const curOpt = (m, code) => m.options.find(o => o.code === code) || m.options[0];
+const imgFor = (cam, code) => code === 'cur' ? cam.cur : `aesthetic_img/opt${code}/${cam.id}.jpg`;
+
+function textColorFor(hex) {
+  const h = hex.replace('#', '');
+  const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  return (r * 0.299 + g * 0.587 + b * 0.114) > 155 ? '#2a2622' : '#ffffff';
+}
+
+function renderPlan() {
+  MODS.forEach(m => {
+    const chosen = state.choices[m.id];
+    ['A', 'B', 'C'].forEach(code => {
+      document.querySelectorAll(`.p_${m.id}_${code}`).forEach(el => {
+        const pf = el.dataset.prefix;
+        el.style.display = (pf === 'main' ? (!state.flashCur && chosen === code) : (chosen === code)) ? 'block' : 'none';
+      });
+    });
+  });
+  $('planCurtain').style.display = state.planMode === 'curtain' ? 'block' : 'none';
+  $('planSbs').style.display = state.planMode === 'sbs' ? 'grid' : 'none';
+  $('planBadge').style.display = state.planMode === 'composite' ? 'block' : 'none';
+  $('planBadge').textContent = state.flashCur ? '⇄ 瞬切预览：现状 v4 全图' : '当前美学组合（点击模块切换）';
+  $('planBadge').classList.toggle('right', !state.flashCur);
+  $('btnGlobalFlip').textContent = state.flashCur ? '⇄ 切回精修 (Space)' : '⇄ 前后瞬切 (Space)';
+
+  document.querySelectorAll('#svgMods .zpoly').forEach(g => {
+    const mid = g.dataset.mod;
+    g.classList.toggle('active', mid === state.activeMod);
+    g.classList.toggle('locked', !!state.locked[mid]);
+  });
+
+  const inner = $('planInner');
+  if (state.zoomed && state.planMode === 'composite') {
+    const g = GEOM[state.activeMod].zoom;
+    inner.style.transform = `translate(${50 - g.cu * g.scale}%, ${50 - g.cv * g.scale}%) scale(${g.scale})`;
+  } else {
+    inner.style.transform = 'none';
+  }
+  document.querySelectorAll('#planModes button').forEach(b => b.classList.toggle('on', b.dataset.pm === state.planMode));
+}
+
+function renderTabs() {
+  const lockedCnt = MODS.filter(m => state.locked[m.id]).length;
+  $('statLocked').innerHTML = `已拍板 <b>${lockedCnt}</b>/6 模块`;
+  $('modTabs').innerHTML = MODS.map(m => {
+    const on = m.id === state.activeMod ? 'on' : '';
+    const dot = state.locked[m.id] ? 'good' : '';
+    return `<button class="ztab ${on}" data-m="${m.id}"><i class="dot ${dot}"></i><b>${m.short}</b><span>${m.tab}</span></button>`;
+  }).join('');
+  document.querySelectorAll('#modTabs .ztab').forEach(b => b.onclick = () => { state.activeMod = b.dataset.m; renderAll(); });
+}
+
+function renderRight() {
+  const m = curMod();
+  const chosen = state.choices[m.id];
+  const opt = curOpt(m, state.flashCur ? 'cur' : chosen);
+  $('mTitle').textContent = m.title;
+  $('mBadge').textContent = state.locked[m.id] ? '已拍板 ✓' : '待拍板';
+  $('mBadge').className = 'pill ' + (state.locked[m.id] ? 'good' : 'warn');
+
+  $('optGrid').innerHTML = m.options.map(o => {
+    const cls = `opt-card ${o.code === 'cur' ? 'cur' : ''} ${o.code === chosen ? 'on' : ''}`;
+    return `<button class="${cls}" data-opt="${o.code}"><div class="top"><span class="name">${o.name}</span><span class="keycap">${o.key}</span></div><div class="tag">${o.tag}</div></button>`;
+  }).join('');
+  document.querySelectorAll('#optGrid .opt-card').forEach(b => {
+    b.onclick = () => { state.flashCur = false; state.choices[m.id] = b.dataset.opt; saveState(); renderAll(); };
+  });
+  $('optDesc').textContent = opt.desc;
+
+  // 60-30-10 Palette strip
+  $('palTitle').textContent = `${m.short} · ${opt.name} 60-30-10 材质色卡`;
+  $('paletteBar').innerHTML = opt.palette.map(([pct, hex, lab]) =>
+    `<div class="swatch" style="background:${hex};color:${textColorFor(hex)}"><span>${lab}</span><small>${pct}</small></div>`
+  ).join('');
+
+  // Camera buttons
+  const ci = Math.min(state.camIdx[m.id] || 0, m.cams.length - 1);
+  state.camIdx[m.id] = ci;
+  const cam = m.cams[ci];
+  $('camBtns').innerHTML = m.cams.map((c, idx) => `<button class="sm ${idx === ci ? 'on' : ''}" data-ci="${idx}">${c.label}</button>`).join('');
+  document.querySelectorAll('#camBtns button').forEach(b => b.onclick = () => { state.camIdx[m.id] = +b.dataset.ci; renderRight(); });
+
+  const curSrc = imgFor(cam, 'cur');
+  const newSrc = imgFor(cam, chosen);
+  const newLabel = curOpt(m, chosen).name;
+  $('v3dSbs').style.display = state.v3dMode === 'sbs' ? 'grid' : 'none';
+  $('v3dSingle').style.display = state.v3dMode === 'single' ? 'block' : 'none';
+  $('v3dCurtain').style.display = state.v3dMode === 'curtain' ? 'block' : 'none';
+  document.querySelectorAll('#v3dModes button').forEach(b => b.classList.toggle('on', b.dataset.vm === state.v3dMode));
+
+  $('imgSbsCur').src = curSrc;
+  $('imgSbsNew').src = newSrc;
+  $('bSbsNew').textContent = chosen === 'cur' ? '当前仍为现状 v4' : newLabel;
+  $('bSbsNew').className = 'vbadge ' + (chosen === 'cur' ? '' : 'after');
+
+  const showNew = !state.flashCur && chosen !== 'cur';
+  $('imgSingle').src = showNew ? newSrc : curSrc;
+  $('bSingle').textContent = showNew ? `${newLabel}（Space 瞬切现状）` : '现状 v4（Space 瞬切精修）';
+  $('bSingle').className = 'vbadge ' + (showNew ? 'after' : '');
+
+  $('imgCurBase').src = curSrc;
+  $('imgCurTop').src = newSrc;
+  $('bCurLeft').textContent = `左 · ${newLabel}`;
+
+  $('metricsTbl').querySelector('tbody').innerHTML = opt.points.map(([k, v, st]) =>
+    `<tr><td>${k}</td><td><span class="pill ${st}">${v}</span></td></tr>`
+  ).join('');
+
+  const lb = $('btnLock');
+  lb.textContent = state.locked[m.id] ? '✓ 已锁定（点击解锁）' : '☆ 锁定本模块拍板';
+  lb.className = state.locked[m.id] ? 'good' : '';
+  $('modNote').value = state.notes[m.id] || '';
+}
+
+function renderAll() { renderTabs(); renderPlan(); renderRight(); }
+
+document.querySelectorAll('#planModes button').forEach(b => b.onclick = () => { state.planMode = b.dataset.pm; renderPlan(); });
+document.querySelectorAll('#v3dModes button').forEach(b => b.onclick = () => { state.v3dMode = b.dataset.vm; renderRight(); });
+document.querySelectorAll('#svgMods .zpoly').forEach(g => g.onclick = () => { state.activeMod = g.dataset.mod; renderAll(); });
+$('btnZoomMod').onclick = () => { state.zoomed = true; state.planMode = 'composite'; renderPlan(); };
+$('btnZoomReset').onclick = () => { state.zoomed = false; renderPlan(); };
+$('btnAllCur').onclick = () => { state.flashCur = false; MODS.forEach(m => state.choices[m.id] = 'cur'); saveState(); renderAll(); };
+$('btnAllA').onclick = () => { state.flashCur = false; MODS.forEach(m => state.choices[m.id] = 'A'); saveState(); renderAll(); };
+$('btnGlobalFlip').onclick = () => { state.flashCur = !state.flashCur; renderAll(); };
+$('btnLock').onclick = () => { state.locked[state.activeMod] = !state.locked[state.activeMod]; saveState(); renderAll(); };
+$('modNote').oninput = e => { state.notes[state.activeMod] = e.target.value; saveState(); };
+
+$('planCurtainRange').oninput = e => {
+  const v = e.target.value;
+  $('planCurtainTop').style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+  $('planCurtainLine').style.left = v + '%';
+};
+$('v3dCurtainRange').oninput = e => {
+  const v = e.target.value;
+  $('v3dCurtainTop').style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+  $('v3dCurtainLine').style.left = v + '%';
+};
+
+[$('figCur'), $('figNew'), $('v3dSingle')].forEach(el => {
+  el.onclick = () => { const img = el.querySelector('img'); if (img && img.src) { $('lbImg').src = img.src; $('lightbox').classList.add('open'); } };
+});
+$('lightbox').onclick = () => $('lightbox').classList.remove('open');
+
+function buildExportMd() {
+  const lines = ['安澜上海 275 设计方案 2 · Phase 2 美学精修拍板清单', ''];
+  MODS.forEach(m => {
+    const o = curOpt(m, state.choices[m.id]);
+    const st = state.locked[m.id] ? '[已拍板]' : '[待确认]';
+    const note = (state.notes[m.id] || '').trim();
+    lines.push(`- **${m.title}** ${st}：选 **${o.name}**（${o.tag}）${note ? ' — 备注：' + note : ''}`);
+  });
+  lines.push(`- **附加布局收口（Z7 北侧休闲起居室）**：${$('z7Select').value}`);
+  lines.push('', '请按以上拍板清单更新正式 build.py → 重建 scene.json → 导出 _v5.skp 并通过 audit.py 15 项回读校验（< 0.03 mm），仅局部重渲改动视角。');
+  return lines.join('\n');
+}
+$('btnExport').onclick = () => { $('exportText').value = buildExportMd(); $('exportModal').classList.add('open'); };
+$('z7Select').onchange = () => { $('exportText').value = buildExportMd(); };
+$('btnCloseExport').onclick = () => $('exportModal').classList.remove('open');
+$('exportModal').onclick = e => { if (e.target.id === 'exportModal') $('exportModal').classList.remove('open'); };
+$('btnCopyMd').onclick = () => {
+  $('exportText').select();
+  navigator.clipboard?.writeText($('exportText').value).catch(() => document.execCommand('copy'));
+  $('btnCopyMd').textContent = '已复制 ✓';
+  setTimeout(() => $('btnCopyMd').textContent = '复制 Markdown 指令', 1500);
+};
+$('btnDownJson').onclick = () => {
+  const blob = new Blob([JSON.stringify({ choices: state.choices, locked: state.locked, notes: state.notes, z7: $('z7Select').value }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'anlan275_phase2_aesthetic_decisions.json'; a.click();
+};
+
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.code === 'Escape') { $('lightbox').classList.remove('open'); $('exportModal').classList.remove('open'); return; }
+  if (e.code === 'Space') { e.preventDefault(); state.flashCur = !state.flashCur; renderAll(); return; }
+  const idx = MODS.findIndex(m => m.id === state.activeMod);
+  if (e.key === 'ArrowRight') { state.activeMod = MODS[(idx + 1) % MODS.length].id; renderAll(); return; }
+  if (e.key === 'ArrowLeft') { state.activeMod = MODS[(idx - 1 + MODS.length) % MODS.length].id; renderAll(); return; }
+  if (['0', '1', '2', '3'].includes(e.key)) {
+    const map = { '0': 'cur', '1': 'A', '2': 'B', '3': 'C' };
+    const code = map[e.key];
+    if (curMod().options.some(o => o.code === code)) {
+      state.flashCur = false; state.choices[state.activeMod] = code; saveState(); renderAll();
+    }
+    return;
+  }
+  const k = e.key.toLowerCase();
+  if (k === 'p') {
+    const arr = ['composite', 'curtain', 'sbs'];
+    state.planMode = arr[(arr.indexOf(state.planMode) + 1) % arr.length]; renderPlan();
+  } else if (k === 'v') {
+    const arr = ['sbs', 'curtain', 'single'];
+    state.v3dMode = arr[(arr.indexOf(state.v3dMode) + 1) % arr.length]; renderRight();
+  }
+});
+
+renderAll();
+</script>
+<script>if(new URLSearchParams(location.search).get("embed")==="1"){document.documentElement.classList.add("is-embed");var s=document.createElement("style");s.textContent=".is-embed .ext-nav{display:none!important}.is-embed .topbar{position:static;padding:7px 14px}";document.head.appendChild(s);}</script>
+</body>
+</html>
